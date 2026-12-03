@@ -15,6 +15,8 @@
   --color-ivory-soft: #fbf7f0;
   --color-charcoal: #292b2d;
   --color-charcoal-light: #34373a;
+  /* E-Mobility & EV vertical. */
+  --color-petrol: #14535c;
   --color-slate: #626d78;
   --color-line: #e5ded3;
 
@@ -27,13 +29,16 @@
 /* Space taken at the bottom of the screen by browser chrome or the home
    indicator. Bottom-anchored UI adds this so nothing hides behind Safari's toolbar. */
 :root {
+  /* Fixed header height (h-[4.5rem] / lg:h-20 in Navbar). */
+  --header-h: 4.5rem;
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--vv-bottom, 0px));
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: auto;
+    /* In-page anchors glide (route changes still jump: data-scroll-behavior on <html>);
+       each section's scroll-margin keeps it clear of the fixed header. */
     /* Reserve the scrollbar so locking scroll (open menu) never shifts the layout. */
     scrollbar-gutter: stable;
   }
@@ -94,6 +99,12 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -112,25 +123,234 @@
   }
 }
 
-/* Section reveals: CSS scroll-driven animation — no JS, no hydration impact.
-   Browsers without support simply show content immediately. */
-@keyframes reveal {
+/* Section reveals and heading sequences are driven by GSAP ScrollTrigger
+   (components/layout/ScrollReveal.tsx) so they behave the same in every browser.
+
+   Page heroes: a short cascade on arrival — pure CSS, so it runs before hydration with
+   no flash. Children of [data-hero-stagger] rise in 80ms apart; [data-hero] (the visual)
+   follows. Re-runs on client navigation because the hero mounts fresh. */
+@keyframes hero-in {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(16px);
   }
-  to {
-    opacity: 1;
-    transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-stagger] > *,
+  [data-hero] {
+    animation: hero-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-hero-stagger] > :nth-child(2) { animation-delay: 80ms; }
+  [data-hero-stagger] > :nth-child(3) { animation-delay: 160ms; }
+  [data-hero-stagger] > :nth-child(4) { animation-delay: 240ms; }
+  [data-hero-stagger] > :nth-child(n + 5) { animation-delay: 320ms; }
+  [data-hero] { animation-delay: 200ms; }
+}
+
+/* Line illustrations (QualityGraphic): key strokes trace in as the tile enters, rewinding on the way back. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] {
-      animation: reveal linear both;
+  @media (prefers-reduced-motion: no-preference) and (width >= 40rem) {
+    svg [data-draw] {
+      stroke-dasharray: 1;
+      animation: draw both cubic-bezier(0.65, 0, 0.35, 1);
       animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+      animation-range: entry 30% cover 40%;
     }
+  }
+}
+
+/* Hero sheet visuals (ServicesHeroVisual, CareersHeroVisual): one arrival sequence timed
+   by --d, then a little ambient life — pulses along links, a breathing hub ring, floating
+   badges. Transform + opacity only; off for reduced motion. */
+@keyframes hv-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes hv-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes hv-pulse {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes hv-ring {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes hv-float {
+  to {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hv-pop],
+  [data-hv-rise],
+  [data-hv-ring] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-hv-pop] {
+    animation: hv-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+  }
+  [data-hv-rise] {
+    transform-origin: bottom;
+    animation: hv-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+  }
+  [data-hv-draw] {
+    stroke-dasharray: 1;
+    animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) var(--d) both;
+  }
+  [data-hv-pulse] {
+    opacity: 0;
+    animation: hv-pulse 2.4s cubic-bezier(0.45, 0, 0.55, 1) var(--d) infinite;
+  }
+  [data-hv-ring] {
+    animation: hv-ring 3s cubic-bezier(0.16, 1, 0.3, 1) 1.8s infinite;
+  }
+  [data-hv-float] {
+    animation: hv-float 3s ease-in-out var(--d) infinite alternate;
+  }
+}
+/* Still frame (reduced motion): no travelling pulses, no ring echo. */
+@media (prefers-reduced-motion: reduce) {
+  [data-hv-pulse],
+  [data-hv-ring] {
+    display: none;
+  }
+}
+
+/* Quality hero visual (QualityHeroVisual.tsx): one arrival sequence — pillars land in
+   turn (--d) and trace their key strokes, connectors draw out from the centre, the badge
+   settles last. The seal's tick ring turns once every two minutes. */
+@keyframes qhv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes qhv-core {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-qhv-cell] {
+    animation: hero-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--d);
+  }
+  /* Time-based here (the hero is on screen at load), overriding the scroll-linked draw. */
+  [data-qhv-cell] svg [data-draw],
+  [data-qhv-link] {
+    stroke-dasharray: 1;
+    animation: draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-timeline: auto;
+    animation-range: normal;
+  }
+  [data-qhv-cell] svg [data-draw] {
+    animation-delay: calc(var(--d) + 200ms);
+  }
+  [data-qhv-link] {
+    animation-delay: var(--d);
+  }
+  [data-qhv-core] {
+    animation: qhv-core 0.5s cubic-bezier(0.16, 1, 0.3, 1) 1.3s both;
+  }
+  [data-qhv-ring] {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: qhv-spin 120s linear infinite;
+  }
+}
+
+/* Header tucks away on scroll-down; sticky sub-navs move up with it. */
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 5rem;
+  }
+}
+[data-follow-header] {
+  translate: 0 0;
+}
+html[data-header="hidden"] [data-follow-header] {
+  translate: 0 calc(-1 * var(--header-h));
+}
+
+/* ───────────── Page transitions (React <ViewTransition>, app/template.tsx) ─────────────
+   Asymmetric timing: the old page steps back quickly so it never competes; the new one
+   rises gently a beat later. Opacity + a 12px drift only — direction-neutral, so the
+   same motion reads correctly for links, back and forward. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-exit) {
+  animation: page-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.page-enter) {
+  animation: page-in 460ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: scale(0.992);
+    filter: blur(2px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* The header is the user's anchor: it never slides, fades or doubles up. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
 

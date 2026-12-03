@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { AboutHeading } from "./AboutHeading";
 
 /**
- * Four equal verticals in a 2×2 field — no vertical is subordinate. Each tile
+ * Equal verticals in a two-column field (an odd last tile spans both columns) — no vertical is subordinate. Each tile
  * shows its photograph in full colour under a dark scrim that settles into the
  * vertical's colour at the bottom, so text stays readable. Below: industries served.
  * Photos: src/content/pages/about.ts → verticals.images.
@@ -26,7 +26,7 @@ export function VerticalsMatrix() {
           {verticals.map((v) => (
             <li
               key={v.key}
-              className="group relative isolate flex min-h-[24rem] flex-col overflow-hidden p-8 text-white [text-shadow:0_1px_14px_rgb(0_0_0/0.45)] lg:p-10"
+              className="group relative isolate flex min-h-[24rem] md:odd:last:col-span-2 flex-col overflow-hidden p-8 text-white [text-shadow:0_1px_14px_rgb(0_0_0/0.45)] lg:p-10"
               style={{ backgroundColor: verticalTheme[v.key].primary }}
               data-reveal
             >

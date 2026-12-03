@@ -83,7 +83,7 @@ async function IndustryContent({ params }: { params: PageProps<"/industries/[slu
           </div>
           <div>
             <p className="eyebrow text-gold-ink">{copy.requirementsLabel}</p>
-            <ul className="mt-5 grid gap-px border border-line bg-line sm:grid-cols-2" data-reveal>
+            <ul className="mt-5 grid gap-px border border-line bg-line sm:grid-cols-2" data-reveal-stagger>
               {ind.requirements.map((r) => (
                 <li key={r} className="flex gap-3 bg-white p-5 text-sm leading-relaxed text-charcoal">
                   <Check aria-hidden className={cn("mt-0.5 size-4 shrink-0", verticalClasses[primary.key].text)} />

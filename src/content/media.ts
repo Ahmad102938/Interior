@@ -37,6 +37,8 @@ export const renders = {
   solar: { src: "/images/verticals/solar.jpg", alt: "Rows of ground-mounted solar arrays — illustrative visualisation", caption: R },
   civil: { src: "/images/verticals/civil.jpg", alt: "Steel-framed industrial shed on RCC pedestals — illustrative visualisation", caption: R },
   interiors: { src: "/images/verticals/interiors.jpg", alt: "Open commercial floor with glazed meeting room — illustrative visualisation", caption: R },
+  /** Stand-in until an EV charging photograph is supplied. */
+  ev: { src: "/images/projects/test1.jpg", alt: "Electrical testing instruments used during installation and commissioning" },
 } satisfies Record<string, ImageAsset>;
 
 /** Image shown for each vertical on the homepage panels, About matrix, etc. */
@@ -45,6 +47,7 @@ export const verticalImages: Record<VerticalKey, ImageAsset> = {
   solar: renders.solar,
   civil: renders.civil,
   interiors: renders.interiors,
+  ev: renders.ev,
 };
 
 /** Labels shown over illustrative imagery. */

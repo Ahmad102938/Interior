@@ -16,9 +16,10 @@ export function HeritageSection() {
   return (
     <section id="about" data-nav-theme="light" className="section-y bg-ivory">
       <div className="container-page grid gap-14 lg:grid-cols-[1fr_1fr] lg:gap-20">
-        <div data-reveal>
+        <div>
           <SectionHeading index="01" {...c.heading} />
           <Link
+            data-heading="intro"
             href={c.link.href}
             className="group mt-8 inline-flex min-h-11 items-center gap-2 border-b border-maroon/30 pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-maroon hover:border-maroon"
           >

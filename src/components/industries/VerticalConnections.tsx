@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { industriesPage } from "@/content/pages/industries";
 
 /**
- * The four business verticals (WHAT) against the sectors they typically
+ * The business verticals (WHAT) against the sectors they typically
  * serve (WHERE). Compact by design — full scope lives on each service page.
  */
 export function VerticalConnections() {
@@ -16,7 +16,7 @@ export function VerticalConnections() {
     <section data-nav-theme="dark" className="section-y bg-navy text-white">
       <div className="container-page">
         <SectionHeading tone="dark" align="split" {...industriesPage.verticals.heading} />
-        <ol className="mt-12 grid gap-px bg-white/10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-px bg-white/10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 xl:grid-cols-5">
           {verticals.map((v) => {
             const served = industries.filter((i) => i.relatedVerticals.includes(v.key));
             return (

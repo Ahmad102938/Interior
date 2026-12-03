@@ -9,7 +9,7 @@ export function ValuesLedger() {
         <AboutHeading index="02" {...aboutPage.values.heading}>
           {aboutPage.values.intro}
         </AboutHeading>
-        <ol className="mt-14 grid border-t border-l border-line sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+        <ol className="mt-14 grid border-t border-l border-line sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
           {values.map((v, i) => (
             <li key={v.name} className="group relative border-r border-b border-line p-6 sm:p-8">
               <span aria-hidden className="absolute top-[-1px] left-0 h-0.5 w-0 bg-gold transition-[width] duration-500 ease-(--ease-premium) group-hover:w-full" />

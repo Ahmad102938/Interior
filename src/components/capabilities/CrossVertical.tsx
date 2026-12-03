@@ -14,7 +14,7 @@ type Cap = { number: string; title: string };
 type Division = { key: VerticalKey; number: string; title: string; href: string; emphasis: string[] };
 
 /**
- * Six capabilities in the centre of the framework, four divisions around it.
+ * Six capabilities in the centre of the framework, the divisions around it.
  * Each division lists the capabilities its work typically leans on (the same
  * selection its service page shows); hovering or focusing a division lights
  * them in the framework. Not a matrix — scope is confirmed per project.
@@ -27,7 +27,7 @@ export function CrossVertical({ caps, divisions }: { caps: Cap[]; divisions: Div
     <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div className="hidden lg:sticky lg:top-28 lg:block lg:self-start">
         <p className="eyebrow text-gold-ink">{copy.frameworkLabel}</p>
-        <ol className="mt-4 border-t border-navy/15">
+        <ol className="mt-4 border-t border-navy/15" data-reveal-stagger>
           {caps.map((c) => {
             const on = !!active?.emphasis.includes(c.number);
             return (
@@ -44,11 +44,11 @@ export function CrossVertical({ caps, divisions }: { caps: Cap[]; divisions: Div
         </p>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2" onMouseLeave={() => setHot(null)}>
+      <ul className="grid gap-4 sm:grid-cols-2" data-reveal-stagger onMouseLeave={() => setHot(null)}>
         {divisions.map((d) => {
           const c = verticalClasses[d.key];
           return (
-            <li key={d.key}>
+            <li key={d.key} className="sm:odd:last:col-span-2">
               <Link
                 href={d.href}
                 onMouseEnter={() => setHot(d.key)}

@@ -6,17 +6,17 @@ const hero = capabilitiesPage.hero;
 
 /**
  * Hero composition (large screens): a coordinated building model with an
- * illustrative programme card — six capabilities laid across the five stages.
+ * illustrative programme card — six capabilities laid across the six stages.
  * The bars show where each capability typically sits in the sequence; they are
  * not dates or durations. Not `priority`: hidden on phones, so never fetched there.
  */
 const span: Record<string, [number, number]> = {
   "01": [0, 2],
   "02": [1, 2],
-  "03": [1, 4],
-  "04": [2, 4],
+  "03": [1, 5],
+  "04": [2, 3],
   "05": [3, 4],
-  "06": [3, 5],
+  "06": [4, 6],
 };
 
 const short = hero.shortNames;
@@ -32,7 +32,7 @@ export function CapabilitiesHeroVisual() {
 
       <div aria-hidden className="absolute bottom-6 left-0 w-[62%] bg-navy-deep/95 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/10 backdrop-blur-sm">
         <p className="eyebrow text-[0.5625rem] text-gold-pale">{hero.programmeLabel}</p>
-        <div className="mt-3 grid grid-cols-[7rem_repeat(5,minmax(0,1fr))] gap-y-1.5 text-[0.5625rem] uppercase tracking-[0.1em] text-white/45">
+        <div className="mt-3 grid grid-cols-[7rem_repeat(6,minmax(0,1fr))] gap-y-1.5 text-[0.5625rem] uppercase tracking-[0.1em] text-white/45">
           <span />
           {executionStages.map((s) => (
             <span key={s.number} className="truncate border-l border-white/10 pl-1">

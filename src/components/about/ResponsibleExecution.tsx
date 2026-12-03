@@ -18,7 +18,7 @@ export function ResponsibleExecution() {
             <ArrowUpRight aria-hidden className="size-4" />
           </Link>
         </AboutHeading>
-        <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12" data-reveal>
+        <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12" data-reveal-stagger>
           {responsibility.map((r, i) => (
             <li key={r.title} className="border-t border-white/15 pt-8">
               <p className="font-display text-lg text-white/40 tabular-nums">{String(i + 1).padStart(2, "0")}</p>

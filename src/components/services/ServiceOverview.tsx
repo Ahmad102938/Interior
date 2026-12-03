@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowUpRight, Check, Info } from "lucide-react";
 import type { ServiceConfig, Surface } from "@/content/services";
 import { industries, industryHref } from "@/content/industries";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -25,6 +25,17 @@ export function ServiceOverview({ s, tone }: { s: ServiceConfig; tone: Surface }
             {s.overview.body.map((p) => (
               <p key={p}>{p}</p>
             ))}
+          </div>
+          <div className="mt-10" data-reveal>
+            <h3 className={cn("eyebrow", sf.dark ? "text-gold-pale" : "text-gold-ink")}>{s.overview.strengths.label}</h3>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {s.overview.strengths.points.map((p) => (
+                <li key={p} className={cn("flex gap-3 text-sm leading-relaxed", sf.dark ? "text-white/85" : "text-charcoal")}>
+                  <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" />
+                  {p}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

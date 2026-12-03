@@ -26,14 +26,14 @@ const arcCcw = (r: number, a0: number, a1: number) => {
 };
 
 /**
- * One integrated operating system: four verticals on the outer ring, six
+ * One integrated operating system: the business verticals on the outer ring, six
  * shared disciplines on the inner ring — linked to each other and to one
  * delivery team at the centre. Detail lives on /capabilities.
  */
 export function OperatingSystem() {
   const nodes = disciplines.map((_, i) => polar(R_NODE, i * 60));
   return (
-    <section data-nav-theme="light" className="section-y overflow-hidden bg-white">
+    <section data-nav-theme="light" className="section-y overflow-clip bg-white">
       <div className="container-page">
         <AboutHeading index="04" {...aboutPage.operatingSystem.heading}>
           {aboutPage.operatingSystem.intro}
@@ -61,14 +61,16 @@ export function OperatingSystem() {
             <desc id="os-desc">{aboutPage.operatingSystem.diagramDescription}</desc>
             {/* Outer ring: verticals */}
             {verticals.map((v, i) => {
-              const a0 = i * 90 + 4;
-              const a1 = (i + 1) * 90 - 4;
+              const seg = 360 / verticals.length;
+              const a0 = i * seg + 4;
+              const a1 = (i + 1) * seg - 4;
+              const mid = (a0 + a1) / 2;
               return (
                 <g key={v.key}>
                   <path d={arc(R_OUT, a0, a1)} fill="none" stroke={verticalTheme[v.key].primary} strokeWidth={22} />
                   <path
                     id={`os-arc-${v.key}`}
-                    d={i === 1 || i === 2 ? arcCcw(R_OUT - 24, a0 + 6, a1 - 6) : arc(R_OUT - 34, a0 + 6, a1 - 6)}
+                    d={mid > 90 && mid < 270 ? arcCcw(R_OUT - 24, a0 + 6, a1 - 6) : arc(R_OUT - 34, a0 + 6, a1 - 6)}
                     fill="none"
                   />
                   <text fontSize="13" fontWeight="600" letterSpacing="2.4" fill={verticalTheme[v.key].primary} style={{ textTransform: "uppercase" }}>

@@ -68,7 +68,7 @@ export const capabilities: Capability[] = [
 /**
  * How the six capabilities connect, from requirement to handover (Integrated
  * delivery diagram). `output` restates each capability's activities — it is
- * a relationship between functions, not the five-stage methodology below.
+ * a relationship between functions, not the six-stage methodology below.
  */
 export const deliveryFlow: { number?: string; label: string; output: string }[] = [
   { label: "Requirements", output: "Client brief, site conditions and scope" },
@@ -80,13 +80,14 @@ export const deliveryFlow: { number?: string; label: string; output: string }[] 
   { number: "06", label: "Quality & Handover", output: "Inspected, documented handover" },
 ];
 
-/** Five-stage execution methodology, worded as on slide 13. */
+/** Six-stage project execution approach (client website content, section 6). */
 export const executionStages = [
-  { number: "01", title: "Understand", copy: "Client brief, objectives, site conditions, scope and constraints." },
-  { number: "02", title: "Plan", copy: "Drawings, BOQ, estimates, resources, schedule and technical coordination." },
-  { number: "03", title: "Mobilise", copy: "Approvals, procurement, vendors, manpower, equipment and site readiness." },
-  { number: "04", title: "Execute", copy: "Site coordination, progress monitoring, quality checks and safe work practices." },
-  { number: "05", title: "Inspect & Handover", copy: "Inspections, testing where applicable, snag closure, documents and handover." },
+  { number: "01", title: "Requirement Assessment", copy: "Objectives, technical specifications, site conditions and what the client expects at completion." },
+  { number: "02", title: "Planning & Engineering", copy: "Execution strategy, layouts, BOQs, cost estimates and resource plans." },
+  { number: "03", title: "Procurement & Coordination", copy: "Materials, equipment, vendors, manpower and logistics lined up for site." },
+  { number: "04", title: "Execution & Installation", copy: "Construction, fabrication, installation and commissioning carried out on site." },
+  { number: "05", title: "Quality & Safety", copy: "Workmanship, site safety, technical compliance and progress monitored throughout." },
+  { number: "06", title: "Testing & Handover", copy: "Inspections, rectification, documentation and a formal handover." },
 ];
 
 export type Certification = { name: string; issuer: string; scope: string; validity: string; status: Status };
@@ -111,9 +112,10 @@ export const leadership: { name: string; designation: string; bio: string; statu
 ];
 
 export const faqs = [
-  { q: "Which services does Adidev cover?", a: "Telecom infrastructure, solar & renewable energy, civil construction & infrastructure, and commercial interior & fit-out — from individual work packages to broader project requirements." },
-  { q: "How does a project move from enquiry to handover?", a: "Through five stages: understand, plan, mobilise, execute, and inspect & handover. Each stage is documented and coordinated with the client." },
-  { q: "Which locations do you work in?", a: "Service coverage is confirmed per project. Share the project location in your enquiry and our team will respond." },
-  { q: "What documents should I include with an enquiry?", a: "Drawings, BOQ, specifications or a brief scope description help us respond accurately. PDF, DOC/DOCX, XLS/XLSX, DWG, JPG and PNG files up to 10 MB are accepted." },
-  { q: "What happens after I submit an enquiry?", a: "Our team will review your enquiry and contact you regarding the project requirements." },
+  { q: "What does ADIDEV do?", a: "We are an engineering and infrastructure company working across five verticals: telecom infrastructure, solar and renewable energy, civil and industrial construction, commercial interiors and fit-outs, and EV charging infrastructure. We also provide maintenance and technical services for operating sites." },
+  { q: "Where are you based, and where do you work?", a: "ADIDEV was established in 2017 and is headquartered in Karnal, Haryana. We take on projects across India — share your site location in the enquiry and we will confirm mobilisation." },
+  { q: "Can you take on just one part of a project?", a: "Yes. Clients engage us for complete turnkey scopes and for individual packages such as fibre laying, solar structure installation, an industrial shed or an office fit-out." },
+  { q: "How is a project run once we award it?", a: "Every job follows six stages — requirement assessment, planning and engineering, procurement and coordination, execution and installation, quality and safety monitoring, and testing and handover." },
+  { q: "Do you maintain infrastructure after it is commissioned?", a: "Yes. Our maintenance division handles preventive and corrective maintenance, fault rectification and upgrades across telecom, solar, electrical and industrial sites." },
+  { q: "What should I send with an enquiry?", a: "Drawings, a BOQ, specifications or a short description of the scope help us respond accurately. PDF, DOC/DOCX, XLS/XLSX, DWG, JPG and PNG files up to 10 MB are accepted." },
 ];

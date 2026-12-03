@@ -7,7 +7,7 @@ import { industriesPage } from "@/content/pages/industries";
 const c = industriesPage.approach;
 
 /**
- * Compact, connected five-stage timeline. The full execution framework lives
+ * Compact, connected six-stage timeline. The full execution framework lives
  * on /capabilities — this only shows that one method applies in every sector.
  */
 export function DeliveryApproach() {
@@ -15,7 +15,7 @@ export function DeliveryApproach() {
     <section data-nav-theme="dark" className="section-y bg-charcoal text-white">
       <div className="container-page">
         <SectionHeading tone="dark" align="split" {...c.heading} />
-        <ol className="relative mt-12 grid gap-8 lg:mt-16 lg:grid-cols-5 lg:gap-6">
+        <ol className="relative mt-12 grid gap-8 lg:mt-16 lg:grid-cols-6 lg:gap-6">
           {/* Connector: vertical on small screens, horizontal on large */}
           <span aria-hidden className="absolute top-2 bottom-2 left-[0.4375rem] w-px bg-white/15 lg:top-[0.4375rem] lg:right-0 lg:bottom-auto lg:left-0 lg:h-px lg:w-full" />
           {executionStages.map((s) => (

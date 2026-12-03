@@ -47,10 +47,10 @@ export const homePage = {
   /* ───────────── HERO — 3D "From Blueprint to Building" ───────────── */
   hero: {
     intro: {
-      eyebrow: "Architecture · Interiors · Construction",
-      title: "From Blueprint",
-      accent: "to Building.",
-      copy: "We design buildings and the spaces inside them — then construct them, end to end. Scroll to watch one take shape.",
+      eyebrow: "Integrated Engineering & Infrastructure Solutions",
+      title: "Building Infrastructure.",
+      accent: "Empowering Progress.",
+      copy: "Telecom, solar, civil and industrial, commercial interiors and EV charging — planned, built and maintained by one team across India. Scroll to see a project take shape.",
       primary: { label: "Start your project", href: "/request-a-quote" } satisfies Cta,
       secondary: { label: "Our services", href: "/services" } satisfies Cta,
     },
@@ -60,48 +60,48 @@ export const homePage = {
         key: "design",
         number: "01",
         label: "Design",
-        heading: "It starts on the drawing board.",
-        copy: "Every building begins as a plan — massed, zoned and modelled before anything is ordered.",
-        tags: ["Space planning", "Design coordination", "2D drawings", "3D visualisation"],
+        heading: "Every project starts with the requirement.",
+        copy: "We study objectives, specifications and site conditions before a single line is drawn.",
+        tags: ["Requirement assessment", "Site survey", "Layouts", "3D visualisation"],
       },
       {
         key: "plan",
         number: "02",
         label: "Plan",
-        heading: "Engineered before we break ground.",
-        copy: "Services, quantities and schedules are coordinated in the model, so the site has no surprises.",
-        tags: ["Working drawings", "BOQ & costing", "MEP coordination", "Procurement"],
+        heading: "Planned properly, priced clearly.",
+        copy: "BOQs, estimates, vendors and resources are fixed up front, so work on site runs to plan.",
+        tags: ["Engineering", "BOQ & estimation", "Procurement", "Resource planning"],
       },
       {
         key: "build",
         number: "03",
         label: "Build",
-        heading: "Then it becomes real.",
-        copy: "Our site teams turn the drawings into concrete and steel — floor by floor, supervised and quality-checked at every stage.",
-        tags: ["Civil & structure", "MEP installation", "Site supervision", "Quality checks"],
+        heading: "Then the site comes alive.",
+        copy: "Foundations, structure, fabrication and installation — supervised daily and checked for quality and safety.",
+        tags: ["Civil & RCC", "Structural erection", "Installation", "Safety monitoring"],
       },
       {
         key: "interior",
         number: "04",
         label: "Interior",
-        heading: "Step inside.",
-        copy: "Workplaces designed and fitted out end to end — light, joinery, planting and services, delivered as one.",
-        tags: ["Interior design", "Joinery & fit-out", "Lighting & MEP", "Turnkey delivery"],
+        heading: "Finished on the inside, too.",
+        copy: "Offices and showrooms fitted out turnkey — ceilings, partitions, lighting, HVAC and furniture.",
+        tags: ["Workspace planning", "Fit-out", "Electrical & HVAC", "Furniture"],
       },
       {
         key: "handover",
         number: "05",
         label: "Handover",
-        heading: "Delivered. Ready for business.",
-        copy: "Façade, interiors, landscape and final snags closed — handed over complete, documented and ready to use.",
-        tags: ["Façade & glazing", "Landscape", "Snag closure", "Handover"],
+        heading: "Tested, documented, handed over.",
+        copy: "Inspections done, snags rectified and records complete — then we stay on for maintenance.",
+        tags: ["Testing & commissioning", "Rectification", "Documentation", "O&M support"],
       },
     ] as StoryChapter[],
     /** Buttons after the last chapter. */
     outro: {
       primary: { label: "View projects", href: "/projects" } satisfies Cta,
       secondary: { label: "Request a quote", href: "/request-a-quote" } satisfies Cta,
-      alsoLine: "Also delivering Telecom & Solar infrastructure",
+      alsoLine: "Also delivering telecom, solar and EV infrastructure",
       alsoHref: "#verticals",
     },
     /**
@@ -115,9 +115,9 @@ export const homePage = {
   heritage: {
     heading: {
       eyebrow: "Who we are",
-      title: "Built on Experience.",
-      accent: "Driven by Execution.",
-      intro: "Adidev supports the development, execution and maintenance of projects across telecom, renewable energy, civil construction and commercial fit-outs.",
+      title: "Rooted in Telecom.",
+      accent: "Grown into Infrastructure.",
+      intro: "Since 2017, ADIDEV has turned complex project requirements into efficient, high-quality outcomes — from planning and procurement to installation, commissioning and maintenance.",
     } satisfies Heading,
     link: { label: "Our story, values & people", href: "/about" } satisfies Cta,
     /**
@@ -125,7 +125,7 @@ export const homePage = {
      * and set status: "verified" to publish them.
      */
     metrics: [
-      { id: "experience", value: "[0]", label: "Years of operation", detail: "Calculated from the confirmed establishment year.", status: "verified", note: "Depends on the 2014 vs 2017 establishment date conflict." },
+      { id: "experience", value: "2017", label: "Year established", detail: "Headquartered in Karnal, Haryana.", status: "verified" },
       { id: "states", value: "[00]", label: "States with project presence", detail: "Operational footprint across Indian states.", status: "verified", note: "Figma draft shows 18 States — unverified." },
       { id: "sites", value: "[0,000+]", label: "Telecom sites supported", detail: "Site development, installation and allied works.", status: "verified", note: "Figma draft shows 1,000+ LTE — unverified." },
       { id: "team", value: "[000+]", label: "Engineers & site professionals", detail: "Project management, engineering and site supervision.", status: "verified" },
@@ -135,10 +135,10 @@ export const homePage = {
   /* ───────────── 02 — BUSINESS VERTICALS (also on /services) ───────────── */
   verticals: {
     heading: {
-      eyebrow: "Business verticals",
-      title: "Four Pillars",
-      accent: "of Execution.",
-      intro: "Four clear service pathways, each delivered with the same planning discipline, technical coordination and site supervision.",
+      eyebrow: "Our business verticals",
+      title: "Comprehensive Solutions.",
+      accent: "One Trusted Partner.",
+      intro: "Five specialist verticals, each backed by the same planning, procurement and site discipline — so you deal with one accountable team.",
     } satisfies Heading,
     cardCta: "Explore service",
     /** Large image on each vertical panel. For your own photo: telecom: { src: "/images/…", alt: "…" } (no caption). */
@@ -147,6 +147,7 @@ export const homePage = {
       solar: { src: "/images/projects/solar.webp", alt: "Completed solar panel installation" },
       civil: { src: "/images/projects/const.jpg", alt: "Completed civil construction site" },
       interiors: { src: "/images/projects/int.png", alt: "Completed interior design project" },
+      ev: { src: "/images/projects/test1.jpg", alt: "Electrical testing instruments used during installation and commissioning" },
     }),
   },
 
@@ -156,7 +157,7 @@ export const homePage = {
       eyebrow: "Selected projects",
       title: "Proven Through",
       accent: "Projects.",
-      intro: "Completed and ongoing work across our four verticals — scope, location and execution highlights, published with client approval.",
+      intro: "Completed and ongoing work from our five verticals — scope, location and highlights, shared with client approval.",
     } satisfies Heading,
     /** How many project cards to show before the "View all" tile. */
     limit: 6,
@@ -169,7 +170,7 @@ export const homePage = {
       eyebrow: "Engineering capabilities",
       title: "One Integrated Approach.",
       accent: "Complete Project Control.",
-      intro: "Planning, engineering coordination, procurement, field execution and handover managed as one connected system — so decisions made early carry through to site.",
+      intro: "Planning, engineering, procurement, installation and handover run by one organisation — so nothing gets lost between teams.",
     } satisfies Heading,
     note: "In-house expertise is clearly distinguished from qualified partner- or vendor-supported delivery on every project.",
     cta: { label: "Explore capabilities", href: "/capabilities" } satisfies Cta,
@@ -181,9 +182,9 @@ export const homePage = {
   execution: {
     heading: {
       eyebrow: "Execution framework",
-      title: "From Requirements",
-      accent: "to Handover.",
-      intro: "A clear five-stage process so every client understands how a project moves from brief to completion.",
+      title: "From Planning",
+      accent: "to Project Handover.",
+      intro: "A structured six-stage approach, so you always know where your project stands and what comes next.",
     } satisfies Heading,
     scrollHint: "Scroll to advance",
     stageLabel: "Stage",
@@ -211,13 +212,13 @@ export const homePage = {
         title: "Quality assurance",
         icon: "clipboard",
         tone: "gold",
-        items: ["Approved drawings and BOQ", "Material verification", "Workmanship inspection", "Stage-wise checks", "Defect / snag closure", "Testing records"],
+        items: ["Approved drawings & BOQ", "Material verification", "Workmanship inspection", "Stage-wise checks", "Defect / snag closure", "Testing records"],
       },
       {
         title: "Health & safety",
         icon: "shield",
         tone: "emerald",
-        items: ["Site induction & toolbox talks", "PPE", "Risk identification", "Safe handling", "Housekeeping", "Incident reporting and corrective actions"],
+        items: ["Site induction & toolbox talks", "PPE", "Risk identification", "Safe handling", "Housekeeping", "Incident reporting"],
       },
       {
         title: "Environmental responsibility",
@@ -232,6 +233,8 @@ export const homePage = {
         items: ["Documented approvals", "Compliance documentation", "Transparent reporting", "Handover records"],
       },
     ] as { title: string; icon: "clipboard" | "shield" | "leaf" | "landmark"; tone: "gold" | "emerald" | "navy"; items: string[]; image?: ImageAsset }[],
+    /** Screen-reader name for the list of four pillars. */
+    pillarsLabel: "Quality, safety, environment and governance practices",
     certificationsLabel: "Certifications & compliance",
     /** Optional photo behind the whole section (shown dimmed under the charcoal). */
     backgroundImage: undefined as ImageAsset | undefined,
@@ -240,26 +243,47 @@ export const homePage = {
   /* ───────────── 07 — WHY ADIDEV, CLIENTS & RESOURCES (also on /clients-partners) ───────────── */
   clients: {
     heading: {
-      eyebrow: "Clients, partners & resources",
-      title: "Why Clients",
-      accent: "Work With Adidev.",
-      intro: "Capabilities translated into client benefits — supported by project evidence and verified information, never unverified promises.",
+      eyebrow: "Why choose Adidev",
+      title: "Seven reasons to",
+      accent: "build with Adidev.",
+      intro: "What working with us looks like in practice — from the first site visit to years of support after handover.",
     } satisfies Heading,
-    /** The numbered benefit cards. */
+    /**
+     * The benefit tiles — keep `copy` to one short line; the icon carries the idea.
+     * icon: "layers" | "map" | "hardhat" | "workflow" | "shield" | "target" | "handshake".
+     * The first card is shown large, with the five verticals.
+     */
     whyCards: [
-      { title: "Integrated capabilities", copy: "Multiple engineering and execution capabilities under one organisation." },
-      { title: "Coordinated delivery", copy: "Planning, technical coordination, procurement, and site execution support." },
-      { title: "Practical site approach", copy: "Solutions aligned with actual site conditions and project requirements." },
-      { title: "Flexible project support", copy: "Support for individual work packages and broader project requirements." },
-      { title: "Resource coordination", copy: "Coordination of materials, vendors, manpower, and execution resources." },
-      { title: "Quality-focused working", copy: "Attention to specifications, workmanship, safety, and handover." },
-    ],
-    logosLabel: "Clients & partners",
+      { title: "Integrated capabilities", copy: "Five verticals, one accountable team.", icon: "layers" },
+      { title: "Pan-India execution", copy: "Teams that mobilise across regions.", icon: "map" },
+      { title: "Experienced professionals", copy: "Skilled engineers on every site.", icon: "hardhat" },
+      { title: "End-to-end management", copy: "From site survey to handover.", icon: "workflow" },
+      { title: "Quality & safety first", copy: "Checked work, safe sites.", icon: "shield" },
+      { title: "Client-centric approach", copy: "Shaped around your scope and timelines.", icon: "target" },
+      { title: "Long-term partnership", copy: "Support long after handover.", icon: "handshake" },
+    ] as { title: string; copy: string; icon: "layers" | "map" | "hardhat" | "workflow" | "shield" | "target" | "handshake" }[],
+    logosLabel: "Organisations we have worked with",
     /**
      * Client / partner logos — publish only with permission.
      * logo: e.g. "/images/company/clients/acme.png" (transparent PNG or SVG; shown greyscale).
      */
-    logos: Array.from({ length: 8 }, (_, i) => ({ name: `[Approved client ${i + 1}]`, status: "pending" as Status })) as { name: string; logo?: string; status: Status }[],
+    /**
+     * Organisations ADIDEV has worked with (client website content, Dec 2026).
+     * The client asks that names and logos go live only after permission and the nature of
+     * each relationship are confirmed — set status: "verified" per name once cleared.
+     */
+    logos: [
+      "Bondada Group",
+      "Indian Oil",
+      "HFCL Group",
+      "Micada Group, Haryana",
+      "Indus Towers",
+      "Vodafone Idea",
+      "Jio",
+      "Crest Digital",
+      "Tower Vision",
+      "DuDigital Global",
+    ].map((name) => ({ name, status: "pending" as Status })) as { name: string; logo?: string; status: Status }[],
     /** Genuine, approved quotes only. e.g. { quote: "…", author: "Name", role: "Title, Company", status: "verified" } */
     testimonials: [] as { quote: string; author: string; role: string; status: Status }[],
   },

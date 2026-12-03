@@ -4,8 +4,8 @@ import { industries } from "../industries";
 import { image, imageMap, type Cta } from "../types";
 
 /**
- * About page content. Sourced from the ADIDEV Editable Website Master
- * Presentation (slides 2, 5, 6, 12, 13, 16, 17) and the existing public site.
+ * About page content. Sourced from the client's website content (Dec 2026):
+ * Who We Are, Vision, Mission, Core Values and Project Execution.
  * Anything marked "pending" needs management approval and is never published
  * in production (see lib/content.ts and docs/CONTENT_VERIFICATION.md).
  *
@@ -16,58 +16,60 @@ import { image, imageMap, type Cta } from "../types";
 
 export const aboutIntro = {
   eyebrow: "About ADIDEV",
-  title: "One partner,",
-  accent: "from drawing to handover.",
-  lead: "ADIDEV is an integrated engineering and infrastructure solutions company supporting the development, execution and maintenance of projects across telecommunications, renewable energy, civil construction and commercial interior fit-out.",
+  title: "Building the foundation",
+  accent: "for a connected, sustainable future.",
+  lead: "Founded in 2017 and headquartered in Karnal, Haryana, ADIDEV delivers dependable turnkey infrastructure projects across India — starting in telecom and growing into renewable energy, civil and industrial construction, commercial interiors and electric mobility.",
   /** True, non-numeric facts — safe to publish. */
   // image: { src: "/images/projects/civil1.png", alt: "hero img" },
   facts: [
-    { label: "Business verticals", value: "Four" },
-    { label: "Delivery model", value: "Design to handover" },
-    { label: "Project support", value: "Packages to full scope" },
+    { label: "Business verticals", value: "Five" },
+    { label: "Delivery model", value: "Concept to completion" },
+    { label: "Project reach", value: "Pan-India" },
   ],
 };
 
 export const aboutStory = {
-  statement: "We bring planning, coordination and site execution under one roof.",
-  body: "By bringing together technical coordination, project planning, resource management and on-ground execution, ADIDEV works to deliver practical project solutions aligned with approved drawings, specifications and agreed requirements.",
-  howWeWork: "We understand project requirements, coordinate technical resources, manage execution and deliver against approved drawings, specifications and agreed timelines.",
-  /** The project lifecycle ADIDEV connects (brief §4). */
+  statement: "Every successful project starts with a strong foundation, thoughtful planning and a commitment to execute well.",
+  body: "Our people combine technical know-how with dependable vendor networks and disciplined project management. That lets us carry a project from concept to completion for telecom operators, infrastructure companies, industrial organisations and commercial clients — and meet the operational standards each of them works to.",
+  howWeWork: "Understand the requirement, plan it properly, coordinate the right people and materials, and stay on site until it is handed over.",
+  /** The project lifecycle ADIDEV connects. */
   lifecycle: [
-    "Technical planning",
-    "Engineering coordination",
-    "Project management",
-    "BOQ & cost management",
-    "Procurement & vendors",
-    "Resource deployment",
-    "Site execution",
-    "Quality inspection",
-    "Testing & handover",
+    "Infrastructure planning",
+    "Engineering",
+    "BOQ & estimation",
+    "Procurement",
+    "Vendor & manpower coordination",
+    "Installation",
+    "Construction",
+    "Commissioning",
+    "Maintenance",
   ],
 };
 
-export const vision = "To become a trusted engineering and infrastructure partner recognised for dependable project delivery and long-term value.";
-export const mission = "To provide integrated, quality-focused project solutions through responsible execution, technical coordination and client collaboration.";
+export const vision = "To become a trusted pan-India engineering and infrastructure partner, contributing to India's growth through innovative, sustainable, and future-ready infrastructure solutions.";
+export const mission = "To deliver high-quality engineering and infrastructure solutions through technical expertise, operational excellence, responsible execution, and long-term client partnerships.";
 
 export const values: { name: string; detail: string }[] = [
-  { name: "Quality", detail: "Attention to approved drawings, specifications, workmanship and stage-wise inspection." },
-  { name: "Safety", detail: "A responsible approach to site safety, hazard identification, PPE and safe working practices." },
-  { name: "Integrity", detail: "Transparent business conduct, accountability and professional responsibility." },
-  { name: "Innovation", detail: "Practical improvements in engineering coordination, execution and problem-solving." },
-  { name: "Commitment", detail: "Responsibility towards agreed project requirements and client expectations." },
-  { name: "Collaboration", detail: "Coordination between clients, technical teams, vendors, project management and site personnel." },
+  { name: "Integrity", detail: "Honest, transparent and ethical dealings with every client, partner and colleague." },
+  { name: "Innovation", detail: "Open to new technology, fresh thinking and smarter ways of executing the work." },
+  { name: "Customer Commitment", detail: "We take time to understand each requirement and deliver outcomes that add measurable value." },
+  { name: "Quality & Safety", detail: "High standards of workmanship and quality control, with a safe workplace on every site." },
+  { name: "Sustainability", detail: "Responsible construction and energy-efficient infrastructure that serves the long term." },
+  { name: "Excellence in Execution", detail: "Proper planning, clear accountability, on-time delivery and a habit of continuous improvement." },
 ];
 
 /** ADIDEV's role in each vertical — the About-page view (service lists live on the service pages). */
 export const verticalRoles: Record<VerticalKey, string> = {
   telecom:
-    "Supporting network deployment on the ground — from site development and tower foundations to fibre routes and the power systems that keep sites running.",
+    "Our original line of business — network planning, fibre, I&C, IBS and the O&M that keeps operator sites live across circles.",
   solar:
-    "Connecting renewable-energy infrastructure with the civil, structural and electrical execution it depends on — from site preparation and piling to modules and inverters.",
+    "Structures, modules, electrical integration and commissioning that help solar developers bring clean power online.",
   civil:
-    "Building the physical infrastructure industry runs on — RCC structures, industrial sheds, warehouses, roads, drainage and the facilities around them.",
+    "Industrial sheds, PEB structures, warehouses, foundations and flooring, built around how each facility will run.",
   interiors:
-    "Turning commercial floor plates into working offices, retail spaces and showrooms — planning, technical coordination, finishing and execution as one package.",
+    "Offices, showrooms and retail spaces designed, visualised and fitted out as one turnkey package.",
+  ev:
+    "Charging stations, power distribution and grid coordination for the country's growing electric fleet.",
 };
 
 /** Industries served, and which verticals each draws on (single source: industries.ts; detail lives on /industries). */
@@ -85,26 +87,27 @@ export const disciplines = [
 
 export type FunctionKey = "pm" | "eng" | "design" | "proc" | "site" | "bd";
 
-/** Organisational functions (slide 16). */
+/** Organisational functions. */
 export const functions: Record<FunctionKey, { name: string; role: string }> = {
-  pm: { name: "Project management", role: "Planning, scheduling, coordination and reporting." },
+  pm: { name: "Project management", role: "Schedules, coordination and progress reporting." },
   eng: { name: "Engineering & technical", role: "Drawings, technical coordination and documentation." },
   design: { name: "Design & architecture", role: "Space planning, design development and detailing." },
-  proc: { name: "Procurement & vendors", role: "Material planning, sourcing and commercial coordination." },
-  site: { name: "Site supervision & quality", role: "Site execution, inspections and quality checks." },
-  bd: { name: "Business development", role: "Client coordination, proposals and enquiries." },
+  proc: { name: "Procurement & vendors", role: "Material planning, sourcing and vendor management." },
+  site: { name: "Site supervision & quality", role: "Execution, inspections and safety on the ground." },
+  bd: { name: "Business development", role: "Client relationships, proposals and enquiries." },
 };
 
 /**
- * Execution method (slide 13) with the functions that lead and support each
- * stage — the About page's own angle on the process: who is involved, when.
+ * The six execution stages with the functions that lead and support each —
+ * the About page's own angle on the process: who is involved, when.
  */
 export const method: { number: string; title: string; detail: string; teams: FunctionKey[] }[] = [
-  { number: "01", title: "Understand", detail: "Client brief, objectives, site conditions, scope and constraints.", teams: ["bd", "pm", "eng"] },
-  { number: "02", title: "Plan", detail: "Drawings, BOQ, estimates, resources, schedule and technical coordination.", teams: ["eng", "design", "pm"] },
-  { number: "03", title: "Mobilise", detail: "Approvals, procurement, vendors, manpower, equipment and site readiness.", teams: ["proc", "pm", "site"] },
-  { number: "04", title: "Execute", detail: "Site coordination, progress monitoring, quality checks and safe work practices.", teams: ["site", "pm", "eng"] },
-  { number: "05", title: "Inspect & handover", detail: "Inspections, testing where applicable, snag closure, documents and handover.", teams: ["site", "eng", "pm"] },
+  { number: "01", title: "Assess", detail: "We listen first — goals, specifications, site realities and expectations.", teams: ["bd", "pm", "eng"] },
+  { number: "02", title: "Plan & engineer", detail: "Layouts, BOQs, cost estimates and a resource plan that the site can follow.", teams: ["eng", "design", "pm"] },
+  { number: "03", title: "Procure & coordinate", detail: "Materials, equipment, vendors and crews scheduled to arrive when needed.", teams: ["proc", "pm", "site"] },
+  { number: "04", title: "Execute & install", detail: "Building, fabricating, installing and commissioning to the approved plan.", teams: ["site", "pm", "eng"] },
+  { number: "05", title: "Monitor quality & safety", detail: "Workmanship, safety and compliance checked while the work is in progress.", teams: ["site", "eng", "pm"] },
+  { number: "06", title: "Test & hand over", detail: "Final inspections, rectification, documents and a clean handover.", teams: ["site", "eng", "bd"] },
 ];
 
 /** Responsible execution — principles only (practice lists live on /quality-safety-compliance). */
@@ -114,16 +117,11 @@ export const responsibility: { title: string; principle: string; accent: "gold" 
   { title: "Sustainability", principle: "Responsible material use, waste management and resource efficiency — alongside our renewable-energy work.", accent: "emerald" },
 ];
 
-/** Company facts — all need management approval before publishing. */
+/** Company facts. Pending items are hidden in production until confirmed. */
 export const companyFacts: { label: string; value: string; status: Status; note?: string }[] = [
-  {
-    label: "Established",
-    value: "[Year pending approval]",
-    status: "pending",
-    note: "Draft content says 2014; the existing public About page says 2017. Confirm, and whether these are operating-commencement vs incorporation dates.",
-  },
-  { label: "Headquarters", value: "Karnal, Haryana", status: "pending", note: "As stated on the existing public website — confirm before publishing." },
-  { label: "Legal name", value: "[Legal company name]", status: "pending" },
+  { label: "Established", value: "2017", status: "verified" },
+  { label: "Headquarters", value: "Karnal, Haryana", status: "verified" },
+  { label: "Legal name", value: "ADIDEV TELE INFRA PRIVATE LIMITED", status: "verified" },
   { label: "Team strength", value: "[Verified team size]", status: "pending" },
   { label: "Offices", value: "[Verified office locations]", status: "pending" },
 ];
@@ -131,58 +129,59 @@ export const companyFacts: { label: string; value: string; status: Status; note?
 /** Section headings, labels and images for /about, in page order. */
 export const aboutPage = {
   meta: {
-    title: "About ADIDEV | Integrated Engineering & Infrastructure Solutions",
+    title: "About Us | Infrastructure Company in Karnal, Haryana",
     description:
-      "Discover ADIDEV's integrated capabilities across telecom infrastructure, solar and renewable energy, civil construction, and commercial interior fit-out.",
+      "Founded in 2017 in Karnal, ADIDEV Tele Infra is a pan-India engineering partner for telecom, solar, civil and industrial, interior fit-out and EV infrastructure. Our vision, mission and values.",
   },
   intro: {
     /** Hero image beside the intro. */
     image: image({ src: "/images/projects/int9.jpg", alt: "Completed commercial lobby with lounge seating and indoor landscaping", position: "50% 55%" }),
   },
   visionMission: { visionLabel: "Vision", missionLabel: "Mission" },
-  story: { eyebrow: "Who we are", quoteLabel: "How we work", lifecycleLabel: "One team across the whole project lifecycle" },
+  story: { eyebrow: "Who we are", quoteLabel: "Our approach", lifecycleLabel: "Concept to completion, under one roof" },
   values: {
-    heading: { eyebrow: "Core values", title: "Six commitments", accent: "on every site." },
-    intro: "The standards our teams hold themselves to — on drawings, on site and with every client.",
+    heading: { eyebrow: "Our core values", title: "What we stand for,", accent: "project after project." },
+    intro: "Six principles that shape how we quote, plan, build and treat the people we work with.",
   },
   verticals: {
-    heading: { eyebrow: "What we do", title: "Four verticals.", accent: "Equal depth." },
-    intro: "Each vertical has its own specialists — and shares the same planning, procurement, site and quality disciplines.",
+    heading: { eyebrow: "Our business verticals", title: "Five verticals.", accent: "One trusted partner." },
+    intro: "Specialist teams in each vertical, backed by shared planning, procurement, site and quality functions.",
     /** Photo on each vertical tile (shown in full colour under a dark scrim). */
     images: imageMap<VerticalKey>({
       telecom: { src: "/images/projects/telecom1.webp", alt: "Telecom towers with microwave dishes", position: "50% 40%" },
       solar: { src: "/images/projects/solarimg.webp", alt: "Site team installing solar modules", position: "50% 40%" },
       civil: { src: "/images/projects/sur1.png", alt: "Engineers surveying a building construction site", position: "50% 60%" },
       interiors: { src: "/images/projects/int1.jpeg", alt: "Fitted-out office lounge with breakout seating", position: "50% 55%" },
+      ev: { src: "/images/projects/test1.jpg", alt: "Electrical testing instruments used during installation and commissioning", position: "50% 50%" },
     }),
     industriesLabel: "Industries we serve",
     industriesLink: { label: "Industry detail", href: "/industries" } satisfies Cta,
   },
   operatingSystem: {
     heading: { eyebrow: "How it connects", title: "Six disciplines", accent: "run through every vertical." },
-    intro: "Whether the work is a telecom site or an office floor, the same coordinated disciplines plan it, cost it, resource it, build it and hand it over.",
+    intro: "A fibre route, a solar plant or a showroom — the same core disciplines plan it, cost it, staff it, build it and close it out.",
     note: "In-house expertise is distinguished from qualified partner- or vendor-supported delivery on each project.",
     link: { label: "Capability detail", href: "/capabilities" } satisfies Cta,
     /** Centre of the diagram (two lines). */
     centre: ["One delivery", "team"],
     /** Screen-reader title/description of the diagram. */
     diagramTitle: "ADIDEV integrated operating system",
-    diagramDescription: "Four business verticals around six shared disciplines, all connected to one delivery team.",
+    diagramDescription: "Five business verticals around six shared disciplines, all connected to one delivery team.",
   },
   method: {
-    heading: { eyebrow: "Method & people", title: "How a project moves —", accent: "and who moves it." },
-    intro: "Five stages take a project from brief to handover. Each is led by the teams best placed for it, so responsibility is clear at every step.",
+    heading: { eyebrow: "Method & people", title: "From planning", accent: "to project handover." },
+    intro: "Six stages, each led by the people best placed to own it — so there is never doubt about who is responsible.",
     organisationLabel: "Our organisation",
     leadershipFallback: "Leadership & management",
   },
   responsible: {
-    heading: { eyebrow: "Responsible execution", title: "How we work on site", accent: "matters as much as what we build." },
+    heading: { eyebrow: "Responsible execution", title: "Quality, safety, sustainability —", accent: "built into the work." },
     link: { label: "Quality, safety & compliance", href: "/quality-safety-compliance" } satisfies Cta,
   },
-  journey: { heading: { eyebrow: "Our journey", title: "From one discipline", accent: "to an integrated model." }, timelineLabel: "Company journey" },
+  journey: { heading: { eyebrow: "Our journey", title: "From telecom roots", accent: "to five verticals." }, timelineLabel: "Company journey" },
   cta: {
-    title: "Talk to the team",
-    accent: "that plans it and builds it.",
+    title: "Let's build",
+    accent: "something great together.",
     primary: { label: "Request a quote", href: "/request-a-quote" } satisfies Cta,
     secondary: { label: "View projects", href: "/projects" } satisfies Cta,
   },

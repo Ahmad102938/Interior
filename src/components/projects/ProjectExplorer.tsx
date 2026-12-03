@@ -213,7 +213,7 @@ export function ProjectExplorer({ projects, query }: { projects: Project[]; quer
 
       {list.length > 0 ? (
         <>
-          <ul ref={gridRef} key={search.replace(/&?page=\d+/, "")} className="mt-6 grid animate-panel-in gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul ref={gridRef} key={search.replace(/&?page=\d+/, "")} className="mt-6 grid animate-panel-in gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
             {shown.map((p, i) => (
               <li key={p.slug} className={cn(i === 0 && lead && "md:col-span-2")}>
                 <ProjectCard project={p} wide={i === 0 && lead} className="h-full" />

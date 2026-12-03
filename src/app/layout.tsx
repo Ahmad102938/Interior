@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { ScrollReveal } from "@/components/layout/ScrollReveal";
+import { HistoryFade } from "@/components/layout/HistoryFade";
 import { company } from "@/content/company";
 import "./globals.css";
 
@@ -53,7 +55,7 @@ const viewportScript = `(function(){var d=document.documentElement,v=window.visu
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${cormorant.variable} ${manrope.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en-IN" data-scroll-behavior="smooth" className={`${cormorant.variable} ${manrope.variable} antialiased`} suppressHydrationWarning>
       <body className="min-h-svh">
         <script dangerouslySetInnerHTML={{ __html: viewportScript }} />
         {/* Structured data limited to verified facts: name, website, positioning. */}
@@ -64,8 +66,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <Navbar />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         <Footer />
+        <ScrollReveal />
+        <HistoryFade />
       </body>
     </html>
   );

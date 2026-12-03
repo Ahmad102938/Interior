@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
@@ -50,18 +50,84 @@ function useNavState(): NavState {
   return state;
 }
 
+/** Distance before the bar may tuck away, and the scroll needed to change direction. */
+const HIDE_AFTER = 160;
+const DIRECTION_SLOP = 8;
+
+/**
+ * Tucks the bar away while reading down, brings it back the moment the reader
+ * scrolls up (or reaches the top). Never hides while it is in use — hovered,
+ * focused, or with the menu open — and always reappears on a new page.
+ * Mirrors its state on <html data-header="hidden"> so sticky sub-navs can follow.
+ */
+function useAutoHide(header: React.RefObject<HTMLElement | null>) {
+  const pathname = usePathname();
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    let lastY = window.scrollY;
+    let anchorY = lastY;
+    let raf = 0;
+    let isHidden = false;
+    const set = (h: boolean) => {
+      if (h === isHidden) return;
+      isHidden = h;
+      setHidden(h);
+      if (h) root.setAttribute("data-header", "hidden");
+      else root.removeAttribute("data-header");
+    };
+    set(false);
+    const read = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const el = header.current;
+      const inUse = !!el && (el.matches(":hover") || el.contains(document.activeElement)) ;
+      const locked = root.style.overflow === "hidden";
+      if (y < HIDE_AFTER || inUse || locked) {
+        set(false);
+        anchorY = lastY = y;
+        return;
+      }
+      if ((y > lastY) !== (lastY > anchorY)) anchorY = lastY; // direction changed
+      if (y - anchorY > DIRECTION_SLOP) set(true);
+      else if (anchorY - y > DIRECTION_SLOP) set(false);
+      lastY = y;
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    const show = () => set(false);
+    window.addEventListener("scroll", schedule, { passive: true });
+    header.current?.addEventListener("focusin", show);
+    const el = header.current;
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      el?.removeEventListener("focusin", show);
+      root.removeAttribute("data-header");
+    };
+  }, [pathname, header]);
+  return hidden;
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const state = useNavState();
   const light = state === "light";
+  const ref = useRef<HTMLElement>(null);
+  const hidden = useAutoHide(ref);
 
   return (
     <header
+      ref={ref}
+      data-hidden={hidden || undefined}
+      style={{ viewTransitionName: "site-header" }}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color] duration-500 ease-(--ease-premium)",
+        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color,translate] duration-500 ease-(--ease-premium) motion-reduce:transition-none",
+        hidden && "-translate-y-full",
         state === "overlay" && "border-white/10 bg-linear-to-b from-navy-deep/70 to-navy-deep/0",
-        state === "dark" && "border-white/10 bg-navy-deep/95 backdrop-blur-md",
-        light && "border-line bg-ivory-soft/95 backdrop-blur-md",
+        state === "dark" && "border-white/10 bg-navy-deep",
+        light && "border-line bg-ivory-soft",
       )}
     >
       <a

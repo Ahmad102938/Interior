@@ -38,7 +38,7 @@ export type ServiceFeature =
   | { kind: "telecom-site"; callouts: Callout[] }
   | { kind: "solar-array"; callouts: Callout[] }
   | { kind: "civil-anatomy"; image: ServiceImage; callouts: Callout[] }
-  | { kind: "interior-journey"; steps: JourneyStep[] };
+  | { kind: "journey"; steps: JourneyStep[] };
 
 export type Surface = "white" | "ivory" | "brand";
 
@@ -59,6 +59,8 @@ export type ServiceConfig = {
     body: string[];
     /** Clarifies what is delivered directly and what is coordinated. */
     scopeNote: string;
+    /** Short list under the body — "why choose us", approach or supporting capabilities. */
+    strengths: { label: string; points: string[] };
   };
   capabilities: { intro: string; groups: CapabilityGroup[] };
   feature: { eyebrow: string; title: [string, string]; intro: string; navLabel: string } & ServiceFeature;

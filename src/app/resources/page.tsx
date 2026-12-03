@@ -36,7 +36,7 @@ export default function ResourcesPage() {
         {downloads.length > 0 && (
           <div className="container-page mt-14 lg:mt-20">
             <h2 className="display text-4xl text-navy">{page.downloadsTitle}</h2>
-            <ul className="mt-8 grid gap-4 md:grid-cols-2">
+            <ul className="mt-8 grid gap-4 md:grid-cols-2" data-reveal-stagger>
               {downloads.map((d) => (
                 <li key={d.href}>
                   <a href={d.href} className="flex justify-between border border-line bg-white p-5 hover:border-navy">

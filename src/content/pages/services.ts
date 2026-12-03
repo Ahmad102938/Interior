@@ -8,16 +8,53 @@ import type { Cta, Heading } from "../types";
 export const servicesPage = {
   meta: {
     title: "Our Services",
-    description: "Telecom infrastructure, solar & renewable energy, civil construction & infrastructure, and commercial interior & fit-out.",
+    description:
+      "Explore ADIDEV's five service verticals — telecom infrastructure, solar & renewable energy, civil & industrial construction, commercial interior fit-out and EV charging — plus maintenance and technical services.",
   },
 
   hero: {
     heading: {
       eyebrow: "Our services",
-      title: "Four verticals.",
-      accent: "One delivery standard.",
-      intro: "Each vertical has its own specialists and process — and shares the same planning, coordination, quality and handover discipline.",
+      title: "Five verticals.",
+      accent: "End-to-end delivery.",
+      intro: "Planning, engineering, procurement, installation, commissioning, construction and maintenance — matched to what your business needs next.",
     } satisfies Heading,
+  },
+
+  /** Maintenance & Technical Services — a cross-vertical division shown on /services. */
+  maintenance: {
+    heading: {
+      eyebrow: "Maintenance & technical services",
+      title: "Keeping Infrastructure Operational.",
+      accent: "Keeping Businesses Moving.",
+      intro: "Infrastructure only pays off while it is running. Our maintenance and rectification teams monitor, repair and upgrade telecom, power, solar, electrical and industrial assets in the field, so problems are found early and fixed fast.",
+    } satisfies Heading,
+    servicesLabel: "What our field teams handle",
+    services: [
+      "Preventive & corrective maintenance",
+      "Maintenance & rectification",
+      "Complete telecom site infrastructure maintenance",
+      "Structural maintenance & fabrication",
+      "TSP partner maintenance services",
+      "IBS maintenance works",
+      "Solar structure & PV module I&C",
+      "DG (diesel generator) installation & commissioning",
+      "Air conditioner installation & commissioning",
+      "Battery bank installation",
+      "Inverter & SMPS installation",
+      "Electrical equipment installation & commissioning",
+      "Electrical fault rectification",
+      "Site infrastructure upgradation",
+    ],
+    focusLabel: "What you can expect",
+    focus: [
+      { title: "Less downtime", copy: "Planned visits catch issues before they take a site offline." },
+      { title: "Faster fixes", copy: "Faults identified and rectified quickly on site." },
+      { title: "More reliable equipment", copy: "Regular care that keeps assets performing as designed." },
+      { title: "Smooth field coordination", copy: "Crews, spares and reporting managed efficiently." },
+      { title: "Long-term performance", copy: "Infrastructure that keeps delivering for years." },
+    ],
+    cta: { label: "Ask about a maintenance contract", href: "/request-a-quote" } satisfies Cta,
   },
 
   /** /services/[slug] — labels shared by every division page. */
@@ -40,14 +77,14 @@ export const servicesPage = {
         eyebrow: "Behind the delivery",
         title: "Engineering that",
         accent: "supports the site.",
-        intro: "Every project draws on capabilities shared across Adidev. These matter most for this division.",
+        intro: "Each vertical leans on capabilities shared across the company. These are the ones this work relies on most.",
       } satisfies Heading,
       cardCta: "Capabilities",
       qualityLabel: "Quality checks on this work",
       qualityLink: { label: "Quality & safety", href: "/quality-safety-compliance" } satisfies Cta,
     },
     projects: {
-      heading: { eyebrow: "Project references", title: "Proof on", accent: "the ground." },
+      heading: { eyebrow: "Project references", title: "Work we", accent: "have delivered." },
       /** `{service}` is replaced with the division name (lower case). */
       intro: "Approved {service} references. Names, clients, locations and figures are published only once verified.",
       viewAll: "View all projects",

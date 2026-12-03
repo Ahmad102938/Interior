@@ -19,7 +19,7 @@ const t = servicesPage.detail.hero;
 export function ServiceHero({ s }: { s: ServiceConfig }) {
   const c = verticalClasses[s.key];
   return (
-    <section data-nav-theme="overlay" className={cn("relative overflow-hidden text-white", c.bg)}>
+    <section data-nav-theme="overlay" className={cn("relative overflow-hidden text-white lg:flex lg:min-h-svh lg:flex-col", c.bg)}>
       {/* Faint technical grid, fading out towards the content */}
       <div
         aria-hidden
@@ -30,7 +30,7 @@ export function ServiceHero({ s }: { s: ServiceConfig }) {
           maskImage: "linear-gradient(115deg, transparent 30%, #000 85%)",
         }}
       />
-      <div className="container-page relative pt-32 pb-14 sm:pb-16 lg:pt-44 lg:pb-24">
+      <div className="container-page relative pt-32 pb-14 sm:pb-16 lg:pt-32 lg:pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-white/55">
             <li>
@@ -54,7 +54,7 @@ export function ServiceHero({ s }: { s: ServiceConfig }) {
         </nav>
 
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 xl:gap-20">
-          <div>
+          <div data-hero-stagger>
             <p className="eyebrow flex items-center gap-3 text-gold-pale">
               <span className="tabular-nums">{s.serviceNumber}</span>
               <span aria-hidden className="h-px w-10 bg-current opacity-60" />
@@ -77,7 +77,7 @@ export function ServiceHero({ s }: { s: ServiceConfig }) {
             </div>
           </div>
 
-          <figure className="relative">
+          <figure className="relative" data-hero>
             <div className="relative aspect-[16/10] overflow-hidden ring-1 ring-white/10 lg:aspect-[5/6] xl:aspect-[1/1]">
               <Image
                 src={s.heroImage.src}

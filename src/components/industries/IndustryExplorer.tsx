@@ -9,17 +9,24 @@ import { cn } from "@/lib/utils";
 import { industriesPage } from "@/content/pages/industries";
 
 /*
- * Editorial grid — a dominant pair, a row of three, then one wide banner —
- * so six sectors read as a composed spread rather than six equal cards.
+ * Editorial grid — a dominant pair, two rows of three, then one wide banner —
+ * so the sectors read as a composed spread rather than equal cards.
+ * On tablet (2 columns) the first, fourth and last tiles run full width so no row is left half-empty.
+ * Tiles beyond the pattern fall back to a third-width tile (lg) — never an unsized 1/12 column.
  */
 const layout = [
   "md:col-span-2 lg:col-span-7 lg:min-h-[36rem]",
   "lg:col-span-5 lg:min-h-[36rem]",
   "lg:col-span-4 lg:min-h-[30rem]",
+  "md:col-span-2 lg:col-span-4 lg:min-h-[30rem]",
   "lg:col-span-4 lg:min-h-[30rem]",
   "lg:col-span-4 lg:min-h-[30rem]",
-  "md:col-span-2 lg:col-span-12 lg:min-h-[24rem]",
+  "lg:col-span-4 lg:min-h-[30rem]",
+  "lg:col-span-4 lg:min-h-[30rem]",
 ];
+const WIDE = "md:col-span-2 lg:col-span-12 lg:min-h-[24rem]";
+const FALLBACK = "lg:col-span-4 lg:min-h-[30rem]";
+const tileClass = (i: number, count: number) => (i === count - 1 ? WIDE : (layout[i] ?? FALLBACK));
 
 export function IndustryExplorer() {
   return (
@@ -28,7 +35,7 @@ export function IndustryExplorer() {
         <SectionHeading {...industriesPage.explorer.heading} align="split" />
         <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:mt-16 lg:grid-cols-12 lg:gap-5">
           {industries.map((ind, i) => (
-            <IndustryTile key={ind.slug} industry={ind} className={layout[i]} wide={i === industries.length - 1} />
+            <IndustryTile key={ind.slug} industry={ind} className={tileClass(i, industries.length)} wide={i === industries.length - 1} />
           ))}
         </ul>
       </div>

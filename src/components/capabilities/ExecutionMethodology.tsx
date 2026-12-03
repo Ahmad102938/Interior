@@ -1,12 +1,12 @@
-import { BadgeCheck, ClipboardList, HardHat, PencilRuler, Truck } from "lucide-react";
+import { BadgeCheck, ClipboardList, HardHat, PencilRuler, ShieldCheck, Truck } from "lucide-react";
 import { executionStages } from "@/content/capabilities";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { capabilitiesPage } from "@/content/pages/capabilities";
 
-const icons = [ClipboardList, PencilRuler, Truck, HardHat, BadgeCheck];
+const icons = [ClipboardList, PencilRuler, Truck, HardHat, ShieldCheck, BadgeCheck];
 
 /**
- * The five-stage methodology (slide 13): the sequence a project moves through,
+ * The six-stage methodology: the sequence a project moves through,
  * distinct from the capabilities above. Horizontal on desktop, vertical on
  * phones; the gold line fills on scroll and a maroon marker follows hover.
  */
@@ -15,11 +15,11 @@ export function ExecutionMethodology() {
     <section id="execution" data-nav-theme="light" className="section-y scroll-mt-20 bg-ivory">
       <div className="container-page">
         <SectionHeading align="split" {...capabilitiesPage.methodology.heading} />
-        <ol className="relative mt-12 grid gap-10 lg:mt-16 lg:grid-cols-5 lg:gap-8">
+        <ol className="relative mt-12 grid gap-10 lg:mt-16 lg:grid-cols-6 lg:gap-6">
           <span aria-hidden className="absolute top-6 bottom-6 left-6 w-px bg-navy/15 lg:hidden" />
           <span aria-hidden data-spine-fill className="absolute top-6 bottom-6 left-6 w-px bg-gold lg:hidden" />
-          <span aria-hidden className="absolute top-6 right-[10%] left-[10%] hidden h-px bg-navy/15 lg:block" />
-          <span aria-hidden data-rail-fill className="absolute top-6 right-[10%] left-[10%] hidden h-px bg-gold lg:block" />
+          <span aria-hidden className="absolute top-6 right-[calc(100%/12)] left-[calc(100%/12)] hidden h-px bg-navy/15 lg:block" />
+          <span aria-hidden data-rail-fill className="absolute top-6 right-[calc(100%/12)] left-[calc(100%/12)] hidden h-px bg-gold lg:block" />
           {executionStages.map((s, i) => {
             const Icon = icons[i];
             return (

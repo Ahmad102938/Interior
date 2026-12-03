@@ -8,15 +8,15 @@ import { image, type Cta, type Heading } from "../types";
 export const projectsPage = {
   meta: {
     title: "Projects & Portfolio",
-    description: "Completed and ongoing work across telecom infrastructure, renewable energy, civil construction, industrial facilities and commercial fit-outs.",
+    description: "See ADIDEV's project portfolio — telecom sites, solar installations, industrial sheds and warehouses, commercial fit-outs and EV charging work completed across India.",
   },
 
   hero: {
     heading: {
       eyebrow: "Projects & portfolio",
-      title: "Proven Through",
-      accent: "Projects.",
-      intro: "Explore ADIDEV's completed and ongoing work across telecom infrastructure, renewable energy, civil construction, industrial facilities and commercial fit-outs.",
+      title: "Execution You",
+      accent: "Can See.",
+      intro: "A look at the sites we have built, installed, fitted out and maintained — with the actual scope we delivered on each.",
     } satisfies Heading,
     primaryLabel: "Explore projects",
     secondary: { label: "Request a quote", href: "/request-a-quote" } satisfies Cta,
@@ -69,7 +69,7 @@ export const projectsPage = {
     /** Tabs above the gallery. */
     phases: { all: "All", before: "Before", during: "During", after: "After" },
     relatedTitle: "Related projects",
-    cta: { title: "Planning a similar project?", copy: "Connect with ADIDEV to discuss your project requirements and execution scope." },
+    cta: { title: "Planning something similar?", copy: "Share your requirement and we will walk you through how we would deliver it." },
     backLabel: "Back to projects",
   },
 };

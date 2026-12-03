@@ -95,8 +95,8 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
       {isPublic(p) && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />}
 
       {/* Hero */}
-      <section data-nav-theme="overlay" className={cn("relative overflow-hidden text-white", c.bg)}>
-        <div className="container-page relative pt-32 pb-14 sm:pb-16 lg:pt-40 lg:pb-20">
+      <section data-nav-theme="overlay" className={cn("relative overflow-clip text-white lg:flex lg:min-h-svh lg:flex-col", c.bg)}>
+        <div className="container-page relative pt-32 pb-14 sm:pb-16 lg:pt-32 lg:pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-1.5 text-xs text-white/55">
@@ -123,7 +123,7 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
           </div>
 
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16">
-            <div>
+            <div data-hero-stagger>
               <p className="eyebrow flex items-center gap-3 text-gold-pale">
                 <span aria-hidden className="h-px w-10 bg-current opacity-60" />
                 {cat.label}
@@ -151,7 +151,7 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
                 )}
               </div>
             </div>
-            <figure className="relative">
+            <figure className="relative" data-hero>
               <div className="relative aspect-[16/10] overflow-hidden ring-1 ring-white/10 lg:aspect-[4/3]">
                 {p.featuredImage ? (
                   <Image src={p.featuredImage.src} alt={p.featuredImage.alt} fill priority sizes="(min-width: 1024px) 52vw, 100vw" className="object-cover" style={{ objectPosition: p.featuredImage.position }} />

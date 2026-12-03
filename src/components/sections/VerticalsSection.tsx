@@ -8,7 +8,7 @@ import { verticalClasses } from "@/components/ui/VerticalBadge";
 import { cn } from "@/lib/utils";
 
 /**
- * Four full-width vertical panels with alternating image/text. Each uses its
+ * Full-width vertical panels with alternating image/text. Each uses its
  * fixed vertical colour. Imagery is the matching 3D visualisation until
  * approved project photographs are supplied (see CONTENT_VERIFICATION.md).
  */

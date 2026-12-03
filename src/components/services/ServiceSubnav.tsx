@@ -48,7 +48,7 @@ export function ServiceSubnav({ items, quote, title, vertical }: { items: Item[]
   }, [items]);
 
   return (
-    <nav aria-label={`${title} sections`} className="sticky top-[4.5rem] z-40 border-b border-line bg-white/95 backdrop-blur-sm lg:top-20">
+    <nav aria-label={`${title} sections`} data-follow-header className="sticky top-[4.5rem] z-40 border-b border-line bg-white/95 backdrop-blur-sm transition-[translate] duration-500 ease-(--ease-premium) motion-reduce:transition-none lg:top-20">
       <div className="container-page flex items-center gap-6">
         <ol className="-mx-2 flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
           {items.map((it) => (

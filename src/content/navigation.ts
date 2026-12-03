@@ -9,34 +9,37 @@ export type NavItem = {
   children?: { label: string; href: string; vertical: VerticalKey }[];
 };
 
+/** Order follows the client's recommended menu; Industries, Capabilities and Quality follow it. */
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about", primary: true },
-  { label: "Industries", href: "/industries" },
+  { label: "About Us", href: "/about", primary: true },
   {
-    label: "Services",
+    label: "Our Services",
     href: "/services",
     primary: true,
     children: verticals.map((v) => ({ label: v.title, href: serviceHref(v), vertical: v.key })),
   },
   { label: "Projects", href: "/projects", primary: true },
-  { label: "Capabilities", href: "/capabilities", primary: true },
-  { label: "Quality & Safety", href: "/quality-safety-compliance" },
+  { label: "Our Clients", href: "/clients-partners", primary: true },
   { label: "Careers", href: "/careers" },
-  { label: "Contact", href: "/contact", primary: true },
+  { label: "Contact Us", href: "/contact", primary: true },
+  { label: "Industries", href: "/industries" },
+  { label: "Capabilities", href: "/capabilities" },
+  { label: "Quality & Safety", href: "/quality-safety-compliance" },
 ];
 
 export const isActivePath = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
+/** Footer "Company" column — header-level pages minus Home and Services (Services has its own column). */
 export const footerQuickLinks = [
-  { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
-  { label: "Services", href: "/services" },
   { label: "Projects", href: "/projects" },
+  { label: "Industries", href: "/industries" },
   { label: "Capabilities", href: "/capabilities" },
-  { label: "Clients & Partners", href: "/clients-partners" },
-  { label: "Resources", href: "/resources" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Our Clients", href: "/clients-partners" },
+  { label: "Quality & Safety", href: "/quality-safety-compliance" },
+  { label: "Careers", href: "/careers" },
+  { label: "FAQs", href: "/resources" },
 ];
 
 /** Labels in the header and mobile menu. */
@@ -50,11 +53,26 @@ export const headerContent = {
 
 /** Footer headings and the bottom bar. Contact rows come from company.ts. */
 export const footerContent = {
+  /** One line under the logo. */
+  blurb: "Integrated engineering and infrastructure solutions, delivered across India since 2017.",
+  cta: { label: "Start a project", href: "/request-a-quote" },
+  socialLabel: "Follow Adidev",
   servicesTitle: "Services",
+  /** Shorter service names so the column stays compact on phones. */
+  serviceLabels: {
+    telecom: "Telecom Infrastructure",
+    solar: "Solar & Renewables",
+    civil: "Civil & Industrial",
+    interiors: "Interiors & Fit-Out",
+    ev: "E-Mobility & EV",
+  } as Record<VerticalKey, string>,
   companyTitle: "Company",
-  contactTitle: "Contact",
+  contactTitle: "Get in touch",
+  /** "Get in touch" links here. */
+  contactHref: "/contact",
+  backToTop: "Back to top",
   /** Shown after "© <year>". */
-  copyright: "Adidev. All Rights Reserved.",
+  copyright: "ADIDEV Tele Infra Private Limited. All Rights Reserved.",
   legalLinks: [
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms & Conditions", href: "/terms" },
@@ -71,7 +89,7 @@ export const breadcrumbLabels = {
   capabilities: "Capabilities",
   quality: "Quality & Safety",
   careers: "Careers",
-  clients: "Clients & Partners",
+  clients: "Our Clients",
   resources: "Resources",
   privacy: "Privacy Policy",
   terms: "Terms & Conditions",

@@ -19,7 +19,7 @@ const groupTone: Record<string, string> = {
 export function IntegratedDelivery() {
   const cols = deliveryFlow.length;
   return (
-    <section data-nav-theme="dark" className="section-y relative overflow-hidden bg-navy text-white">
+    <section data-nav-theme="dark" className="section-y relative overflow-clip bg-navy text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.06]"

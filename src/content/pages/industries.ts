@@ -1,14 +1,13 @@
-import { renders } from "../media";
 import { image, type Cta, type Heading } from "../types";
 
 /**
  * /industries and /industries/[slug] — section copy and images.
- * The six industries themselves (name, description, image, requirements) live in ../industries.ts.
+ * The industries themselves (name, description, image, requirements) live in ../industries.ts.
  */
 export const industriesPage = {
   meta: {
     title: "Industries We Serve",
-    description: "Telecom, renewable energy, industrial & manufacturing, commercial & retail, warehousing & logistics, and infrastructure & real estate.",
+    description: "ADIDEV serves telecom, solar, power and electrical, electric mobility, warehousing, manufacturing, corporate office, retail and technology clients with engineering and infrastructure solutions.",
   },
 
   hero: {
@@ -16,15 +15,15 @@ export const industriesPage = {
       eyebrow: "Industries we serve",
       title: "Where we",
       accent: "deliver.",
-      intro: "Explore the sectors and operating environments where Adidev brings engineering coordination, infrastructure expertise and project execution capabilities.",
+      intro: "From operator networks and solar parks to factories, offices and EV charging hubs — the sectors where our teams are at work.",
     } satisfies Heading,
     primary: { label: "Explore industries", href: "#industries" } satisfies Cta,
     secondary: { label: "View projects", href: "/projects" } satisfies Cta,
     /** Three-image composition on large screens. */
     images: {
-      main: image({ src: "/images/projects/telecom2.jpg", alt: "Telecom", position: "60% 50%" }),
-      plan: image({ src: "/images/projects/solarimg.webp", alt: "Telecom", position: "55% 45%" }),
-      interior: image({ src: "/images/projects/constr.jpg", alt: "Telecom", position: "40% 60%" }),
+      main: image({ src: "/images/projects/telecom2.jpg", alt: "Telecom tower with antenna platforms", position: "60% 50%" }),
+      plan: image({ src: "/images/projects/solarimg.webp", alt: "Ground-mounted solar arrays", position: "55% 45%" }),
+      interior: image({ src: "/images/projects/constr.jpg", alt: "Civil construction in progress", position: "40% 60%" }),
     },
   },
 
@@ -32,8 +31,8 @@ export const industriesPage = {
     heading: {
       eyebrow: "Industries we serve",
       title: "Find your sector.",
-      accent: "Six operating environments.",
-      intro: "Industries describe where we work. Choose one to see the requirements we support there, the services involved and, where approved, project references.",
+      accent: "Nine industries, one partner.",
+      intro: "Pick an industry to see the typical requirements we handle there, the verticals involved and, where approved, project references.",
     } satisfies Heading,
   },
 
@@ -42,7 +41,7 @@ export const industriesPage = {
       eyebrow: "Business verticals",
       title: "Capabilities that",
       accent: "connect industries.",
-      intro: "Four business verticals carry our delivery into each sector. The links below show typical relationships — the exact scope is confirmed for every project.",
+      intro: "Our five verticals combine differently in each sector. These are the usual pairings — exact scope is always agreed per project.",
     } satisfies Heading,
     servesLabel: "Typically serves",
   },
@@ -71,14 +70,14 @@ export const industriesPage = {
       eyebrow: "Integrated delivery",
       title: "One method,",
       accent: "every environment.",
-      intro: "Whether the site is a tower, a solar field, a warehouse or a showroom, projects move through the same five documented stages.",
+      intro: "Tower site, solar field, warehouse or showroom — every project follows the same six documented stages.",
     } satisfies Heading,
     link: { label: "The full execution framework", href: "/capabilities#execution" } satisfies Cta,
   },
 
   cta: {
     title: "Have a project in mind?",
-    copy: "Tell us about your requirements and the environment in which you are planning to work.",
+    copy: "Tell us your sector, location and what you need built or maintained — we will suggest the right approach.",
   },
 
   /** /industries/[slug] — the shared template for every industry. */

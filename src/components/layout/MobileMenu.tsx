@@ -13,9 +13,8 @@ import { verticalClasses } from "@/components/ui/VerticalBadge";
 import { cn } from "@/lib/utils";
 
 /**
- * Site menu for < 1280px. Rendered in a portal on <body>: the header uses
- * backdrop-filter, which would otherwise become the containing block for this
- * fixed panel and clip it to the header's height.
+ * Site menu for < 1280px. Rendered in a portal on <body> so it never inherits the
+ * header's transform (auto-hide) as its containing block.
  */
 export function MobileMenu({ tone }: { tone: "light" | "dark" }) {
   const [open, setOpen] = useState(false);

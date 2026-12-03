@@ -9,17 +9,16 @@ export type Milestone = {
 };
 
 /**
- * Company timeline. Every entry is a structural placeholder until management
- * supplies the approved history — the inception year in particular is disputed
- * (2014 in the draft vs 2017 on the existing About page).
+ * Company timeline. The founding year (2017, Karnal) is confirmed by the client;
+ * the years each vertical was added still need management confirmation.
  */
 export const history: Milestone[] = [
   {
     id: "commencement",
-    period: "[Year]",
-    title: "Operations commence",
-    description: "Foundational business activity — awaiting the approved date (draft says 2014, existing website says 2017).",
-    status: "pending",
+    period: "2017",
+    title: "ADIDEV founded in Karnal",
+    description: "The company starts out in Karnal, Haryana, with a focus on telecom infrastructure execution.",
+    status: "verified",
   },
   {
     id: "incorporation",
@@ -31,36 +30,43 @@ export const history: Milestone[] = [
   {
     id: "telecom",
     period: "[Year]",
-    title: "Telecom infrastructure execution",
-    description: "Site development, tower-related works and allied power systems.",
+    title: "Multi-circle telecom operations",
+    description: "Fibre, I&C, IBS and O&M work for operators and tower companies across telecom circles.",
     status: "pending",
   },
   {
     id: "solar",
     period: "[Year]",
     title: "Entry into solar & renewable energy",
-    description: "Foundations, mounting structures and module installation support.",
+    description: "Structure and PV module installation, electrical integration and commissioning for solar projects.",
     status: "pending",
   },
   {
     id: "civil",
     period: "[Year]",
-    title: "Civil & industrial construction",
-    description: "Industrial sheds, warehouses, RCC structures and external development.",
+    title: "Civil & industrial infrastructure",
+    description: "Industrial sheds, PEB structures, warehouses and foundation works.",
     status: "pending",
   },
   {
     id: "interiors",
     period: "[Year]",
     title: "Commercial interior & fit-out",
-    description: "Turnkey workplace, retail and showroom fit-out execution.",
+    description: "Turnkey corporate office, retail and showroom fit-outs.",
+    status: "pending",
+  },
+  {
+    id: "ev",
+    period: "[Year]",
+    title: "E-mobility & EV infrastructure",
+    description: "EV charging installation, power distribution and grid coordination.",
     status: "pending",
   },
   {
     id: "integrated",
     period: "Today",
     title: "One integrated operating model",
-    description: "Four verticals delivered through shared planning, procurement, site execution and quality disciplines.",
+    description: "Five verticals sharing one planning, procurement, execution and quality system.",
     status: "pending",
   },
 ];

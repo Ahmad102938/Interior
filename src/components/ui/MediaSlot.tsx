@@ -24,6 +24,7 @@ const tints: Record<VerticalKey | "neutral", string> = {
   solar: "from-emerald via-[#24684a] to-[#123a29]",
   civil: "from-charcoal via-[#3a3d40] to-[#1c1d1f]",
   interiors: "from-maroon via-[#6b2836] to-[#3d141d]",
+  ev: "from-petrol via-[#1b6670] to-[#0c3338]",
   neutral: "from-navy via-[#22395a] to-charcoal",
 };
 

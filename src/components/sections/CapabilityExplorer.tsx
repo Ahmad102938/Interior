@@ -49,7 +49,7 @@ export function CapabilityExplorer() {
                     on ? "w-full" : "w-0 group-hover:w-1/3",
                   )}
                 />
-                <span className={cn("font-display text-xl tabular-nums transition-colors duration-300", on ? "text-gold-pale" : "text-white/35")}>{cap.number}</span>
+                <span className="font-display text-xl tabular-nums text-ivory">{cap.number}</span>
                 <span className={cn("flex-1 text-base font-medium transition-colors duration-300", on ? "text-white" : "text-white/60 group-hover:text-white/90")}>
                   {cap.title}
                 </span>
@@ -75,7 +75,7 @@ export function CapabilityExplorer() {
               onClick={() => setActive(i)}
               className="relative flex min-h-11 flex-col items-center justify-center pb-1"
             >
-              <span className={cn("font-display text-xl tabular-nums transition-colors duration-300", on ? "text-gold-pale" : "text-white/40")}>{cap.number}</span>
+              <span className="font-display text-xl tabular-nums text-ivory">{cap.number}</span>
               <span className="sr-only">{cap.title}</span>
               <span aria-hidden className={cn("absolute bottom-[-1px] h-px bg-gold transition-[width] duration-500 ease-(--ease-premium)", on ? "w-full" : "w-0")} />
             </button>
@@ -96,7 +96,7 @@ export function CapabilityExplorer() {
           if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
         }}
       >
-        <span aria-hidden className="pointer-events-none absolute -top-6 -right-2 font-display text-[7rem] leading-none text-white/[0.04] select-none lg:text-[10rem]">
+        <span aria-hidden className="pointer-events-none absolute -top-6 -right-2 font-display text-[7rem] leading-none text-ivory select-none lg:text-[10rem]">
           {capabilities[active].number}
         </span>
         <div className="relative grid h-full items-center">

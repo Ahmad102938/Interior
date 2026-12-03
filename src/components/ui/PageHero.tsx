@@ -20,7 +20,7 @@ type Props = {
 
 export function PageHero({ eyebrow, title, accent, intro, bg = "bg-navy", accentClass = "text-gold-pale", image, crumbs, children, aside }: Props) {
   return (
-    <section data-nav-theme="overlay" className={cn("relative overflow-hidden text-white", bg)}>
+    <section data-nav-theme="overlay" className={cn("relative overflow-hidden text-white lg:flex lg:min-h-svh lg:flex-col", bg)}>
       {image && (
         <div className="absolute inset-0 lg:left-[42%]">
           <Image src={image.src} alt={image.alt} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
@@ -30,7 +30,7 @@ export function PageHero({ eyebrow, title, accent, intro, bg = "bg-navy", accent
           )}
         </div>
       )}
-      <div className="container-page relative pt-36 pb-16 lg:pt-48 lg:pb-24">
+      <div className="container-page relative pt-36 pb-16 lg:pt-32 lg:pb-16 lg:flex lg:flex-1 lg:flex-col lg:justify-center">
         {crumbs && (
           <nav aria-label="Breadcrumb" className="mb-8">
             <ol className="flex flex-wrap items-center gap-1.5 text-xs text-white/55">
@@ -52,7 +52,7 @@ export function PageHero({ eyebrow, title, accent, intro, bg = "bg-navy", accent
           </nav>
         )}
         <div className={cn(aside && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14 xl:gap-20")}>
-          <div className="max-w-3xl">
+          <div className="max-w-3xl" data-hero-stagger>
             <p className={cn("eyebrow flex items-center gap-3", accentClass)}>
               <span aria-hidden className="h-px w-10 bg-current opacity-60" />
               {eyebrow}
@@ -69,7 +69,7 @@ export function PageHero({ eyebrow, title, accent, intro, bg = "bg-navy", accent
             {intro && <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 lg:text-lg">{intro}</p>}
             {children}
           </div>
-          {aside}
+          {aside && <div data-hero>{aside}</div>}
         </div>
       </div>
     </section>
@@ -78,5 +78,5 @@ export function PageHero({ eyebrow, title, accent, intro, bg = "bg-navy", accent
 
 /** Navigation placeholder while a dynamic page streams in. */
 export function HeroShell() {
-  return <section data-nav-theme="dark" aria-busy="true" className="min-h-[60svh] bg-navy" />;
+  return <section data-nav-theme="dark" aria-busy="true" className="min-h-[60svh] bg-navy lg:min-h-svh" />;
 }

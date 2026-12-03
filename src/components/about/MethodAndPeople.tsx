@@ -11,7 +11,7 @@ import { AboutHeading } from "./AboutHeading";
 const ORDER: FunctionKey[] = ["bd", "pm", "eng", "design", "proc", "site"];
 
 /**
- * How a project moves — and who moves it. The five-stage method on the left;
+ * How a project moves — and who moves it. The six-stage method on the left;
  * the organisation on the right. The stage in view (or hovered/focused)
  * lights up the teams that lead it. Leadership shows only once verified.
  */
@@ -43,7 +43,7 @@ export function MethodAndPeople() {
 
         <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Method */}
-          <ol className="relative lg:col-span-7">
+          <ol className="relative lg:col-span-7" data-reveal-stagger>
             <span aria-hidden className="absolute top-2 bottom-2 left-[1.15rem] w-px bg-line" />
             <span aria-hidden data-spine-fill className="absolute top-2 bottom-2 left-[1.15rem] w-px bg-gold" />
             {method.map((m, i) => (
@@ -95,7 +95,7 @@ export function MethodAndPeople() {
                 )}
               </div>
               <span aria-hidden className="mx-auto block h-6 w-px bg-gold/60" />
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className="grid gap-2 sm:grid-cols-2" data-reveal-stagger>
                 {ORDER.map((k) => {
                   const on = lit.has(k);
                   return (

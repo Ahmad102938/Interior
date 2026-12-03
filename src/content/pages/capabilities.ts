@@ -8,9 +8,9 @@ import { image, imageMap, type Cta, type Heading } from "../types";
  */
 export const capabilitiesPage = {
   meta: {
-    title: "Engineering & Project Capabilities",
+    title: "Engineering & Project Execution Capabilities",
     description:
-      "Engineering and design coordination, BOQ and cost management, project planning, procurement and vendors, site execution, and quality and handover — and how they connect from requirement to handover.",
+      "How ADIDEV plans, engineers, procures, executes and hands over infrastructure projects — BOQ and costing, vendor coordination, site supervision, quality control and a six-stage delivery method.",
   },
 
   hero: {
@@ -18,11 +18,11 @@ export const capabilitiesPage = {
       eyebrow: "Engineering capabilities",
       title: "Plan. Coordinate.",
       accent: "Execute. Hand over.",
-      intro: "Discover how ADIDEV brings together engineering coordination, cost management, project planning, resource coordination and on-ground execution to support infrastructure projects.",
+      intro: "Technical knowledge, experienced people, reliable vendor networks and tight project management — the engine behind every vertical we run.",
     } satisfies Heading,
     primary: { label: "Explore capabilities", href: "#capabilities" } satisfies Cta,
     secondary: { label: "Discuss a project", href: "/request-a-quote" } satisfies Cta,
-    image: image({ src: "/images/projects/cmt1.jpg", alt: "Site Execution — Site", position: "55% 45%" }),
+    image: image({ src: "/images/projects/cmt1.jpg", alt: "Site team at work on a construction project", position: "55% 45%" }),
     programmeLabel: "Capabilities across the sequence",
     /** Short names on the hero programme card, by capability number. */
     shortNames: { "01": "Engineering", "02": "BOQ & cost", "03": "Planning", "04": "Procurement", "05": "Site execution", "06": "Quality" } as Record<string, string>,
@@ -33,15 +33,15 @@ export const capabilitiesPage = {
       eyebrow: "Six capabilities",
       title: "What ADIDEV can plan,",
       accent: "coordinate, manage and execute.",
-      intro: "Six capabilities in three groups — from defining the requirement to handing over a documented, inspected project.",
+      intro: "Six capabilities in three groups, covering everything from scoping the job to handing over an inspected, documented project.",
     } satisfies Heading,
     activitiesLabel: "Supporting activities",
     deliveryLabel: "Delivery model",
     /** Image per capability number; capabilities without one show a line diagram. */
     images: imageMap<string>({
       "01": { ...renders.drawing, position: "60% 45%" },
-      "05": { src: "/images/projects/civil1.png", alt: "Site Execution — Site", position: "48% 55%" },
-      "06": { src: "/images/projects/int9.jpg", alt: "Site Execution — Site", position: "55% 50%" },
+      "05": { src: "/images/projects/civil1.png", alt: "Structure under construction with tower crane", position: "48% 55%" },
+      "06": { src: "/images/projects/int9.jpg", alt: "Completed and handed-over commercial lobby", position: "55% 50%" },
     }),
   },
 
@@ -59,7 +59,7 @@ export const capabilitiesPage = {
     heading: {
       eyebrow: "Across the verticals",
       title: "One Engineering Framework.",
-      accent: "Four Business Verticals.",
+      accent: "Five Business Verticals.",
       intro: "The same six capabilities sit behind every division. Which of them a project draws on — and how much — depends on its approved scope.",
     } satisfies Heading,
     frameworkLabel: "The framework",
@@ -83,9 +83,9 @@ export const capabilitiesPage = {
   methodology: {
     heading: {
       eyebrow: "Execution methodology",
-      title: "Five stages,",
-      accent: "brief to handover.",
-      intro: "Where the capabilities describe what Adidev can do, the methodology is the order in which a project moves — documented and coordinated with the client at every stage.",
+      title: "Six stages,",
+      accent: "assessment to handover.",
+      intro: "Capabilities are what we can do; the methodology is the order we do it in — reviewed with the client at each step.",
     } satisfies Heading,
   },
 
@@ -104,7 +104,7 @@ export const capabilitiesPage = {
 
   cta: {
     title: "Have a Project to Plan, Coordinate or Execute?",
-    copy: "Connect with ADIDEV to discuss your requirements and explore the appropriate engineering and project delivery capabilities.",
+    copy: "Talk to our team about the scope, timeline and site — we will show you how we would run it.",
     primary: { label: "Request a quote", href: "/request-a-quote" } satisfies Cta,
     secondary: { label: "Explore our services", href: "/services" } satisfies Cta,
   },

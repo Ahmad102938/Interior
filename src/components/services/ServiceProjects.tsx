@@ -39,7 +39,7 @@ export function ServiceProjects({ s, tone }: { s: ServiceConfig; tone: Surface }
         </div>
 
         {list.length > 0 ? (
-          <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+          <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:mt-16 lg:grid-cols-3" data-reveal-stagger>
             {list.map((p, i) => (
               <li key={p.slug} className={cn(i === 0 && lead && "md:col-span-2")}>
                 <ProjectCard project={p} wide={i === 0 && lead} className="h-full" />
@@ -47,7 +47,7 @@ export function ServiceProjects({ s, tone }: { s: ServiceConfig; tone: Surface }
             ))}
           </ul>
         ) : (
-          <div className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-[1.1fr_1fr_1fr]">
+          <div className="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-[1.1fr_1fr_1fr]" data-reveal-stagger>
             {s.referenceSlots.map(toSlot).map((img, i) => (
               <figure key={img.slot} className={cn("relative", i === 0 ? "lg:row-span-2" : "")}>
                 <MediaSlot src={img.src} slot={img.slot} alt={img.alt} vertical={s.key} className={cn("aspect-[4/3]", i === 0 && "lg:aspect-auto lg:h-full")} />

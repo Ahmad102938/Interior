@@ -10,7 +10,7 @@ import { formatCovers, surface } from "./shared";
  * Each division's signature section. Same heading, spacing and interaction
  * conventions — a different composition suited to the work:
  * telecom and solar as technical schematics, civil as an annotated building,
- * interiors as a design-to-completion sequence.
+ * interiors and EV as a step-by-step sequence.
  */
 export function ServiceFeature({ s, tone }: { s: ServiceConfig; tone: Surface }) {
   const sf = surface(tone, s.key);
@@ -36,14 +36,14 @@ export function ServiceFeature({ s, tone }: { s: ServiceConfig; tone: Surface })
               <Image src={f.image.src} alt={f.image.alt} fill sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
             </CalloutFigure>
           )}
-          {f.kind === "interior-journey" && <InteriorJourney steps={f.steps} />}
+          {f.kind === "journey" && <InteriorJourney steps={f.steps} />}
         </div>
       </div>
     </section>
   );
 }
 
-type Steps = Extract<ServiceConfig["feature"], { kind: "interior-journey" }>["steps"];
+type Steps = Extract<ServiceConfig["feature"], { kind: "journey" }>["steps"];
 
 /** A connected sequence: image steps alternate sides, text-only steps sit on the spine. */
 function InteriorJourney({ steps }: { steps: Steps }) {

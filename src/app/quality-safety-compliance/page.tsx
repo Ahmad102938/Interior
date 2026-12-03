@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { QualitySection } from "@/components/sections/QualitySection";
+import { QualityHeroVisual } from "@/components/sections/QualityHeroVisual";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { qualityPage as page } from "@/content/pages/quality";
 import { crumbsFor } from "@/content/navigation";
@@ -17,6 +18,7 @@ export default function QualityPage() {
         {...page.hero}
         bg="bg-charcoal"
         crumbs={crumbsFor("quality")}
+        aside={<QualityHeroVisual />}
       />
       <QualitySection standalone />
       <CtaBanner />

@@ -22,7 +22,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * Five-stage execution framework as a pinned, full-viewport chapter.
+ * Six-stage execution framework as a pinned, full-viewport chapter.
  * While pinned, every ~60px of wheel travel (or one swipe) advances one stage
  * with a short eased scroll; continuous scrolling runs straight through;
  * at 01 and 05 the page scrolls on normally. The gold line follows scroll
@@ -241,12 +241,12 @@ export function ExecutionSection() {
           </ol>
 
           {/* Stage rail (tablet and up) */}
-          <div className="relative grid grid-cols-5 max-sm:hidden">
-            <span aria-hidden className="absolute top-5 right-[10%] left-[10%] h-px bg-navy/15 sm:top-7" />
+          <div className="relative grid grid-cols-6 max-sm:hidden">
+            <span aria-hidden className="absolute top-5 right-[calc(100%/12)] left-[calc(100%/12)] h-px bg-navy/15 sm:top-7" />
             <span
               ref={fillRef}
               aria-hidden
-              className="absolute top-5 left-[10%] h-px w-[80%] origin-left bg-gold will-change-transform sm:top-7"
+              className="absolute top-5 left-[calc(100%/12)] h-px w-[calc(100%*10/12)] origin-left bg-gold will-change-transform sm:top-7"
               style={{ transform: "scaleX(0)" }}
             />
             {executionStages.map((s, i) => {

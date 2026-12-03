@@ -21,7 +21,7 @@ export function ServiceCapabilities({ s, tone }: { s: ServiceConfig; tone: Surfa
     <section id="capabilities" data-nav-theme={sf.navTheme} className={cn("section-y scroll-mt-32", sf.className)}>
       <div className="container-page">
         <SectionHeading {...servicesPage.detail.capabilities} align="split" intro={s.capabilities.intro} />
-        <div className="mt-12 border-t border-navy/15 lg:mt-16">
+        <div className="mt-12 border-t border-navy/15 lg:mt-16" data-reveal-stagger>
           {s.capabilities.groups.map((g, gi) => (
             <CapabilityGroup
               key={g.title}

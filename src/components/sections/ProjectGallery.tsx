@@ -40,9 +40,11 @@ export function ProjectGallery({ projects, limit, viewAllHref }: { projects: Pro
       <div aria-live="polite" className="mt-8">
         {featured ? (
           <div className="grid gap-6">
-            <ProjectCard project={featured} wide />
+            <div data-reveal>
+              <ProjectCard project={featured} wide />
+            </div>
             {(rest.length > 0 || viewAllHref) && (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
                 {rest.map((p) => (
                   <ProjectCard key={p.slug} project={p} />
                 ))}

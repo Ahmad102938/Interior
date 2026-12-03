@@ -52,7 +52,7 @@ export function IndustryProjects({ projects, industries, verticals, only }: Prop
 
       <div aria-live="polite" className={cn(!only && "mt-8")}>
         {list.length > 0 ? (
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger>
             {list.map((p, i) => (
               <li key={p.slug} className={cn(i === 0 && lead && "md:col-span-2")}>
                 <ProjectCard project={p} wide={i === 0 && lead} className="h-full" />
@@ -99,7 +99,7 @@ function CapabilityOverview({ industry, verticals }: { industry: Industry; verti
           ))}
         </div>
       </div>
-      <ul className="grid content-start gap-px border border-line bg-line sm:grid-cols-2">
+      <ul className="grid content-start gap-px border border-line bg-line sm:grid-cols-2" data-reveal-stagger>
         {industry.requirements.map((r) => (
           <li key={r} className="flex gap-3 bg-white p-4 text-sm leading-relaxed text-charcoal">
             <Check aria-hidden className={cn("mt-0.5 size-4 shrink-0", verticalClasses[industry.relatedVerticals[0]].text)} />
