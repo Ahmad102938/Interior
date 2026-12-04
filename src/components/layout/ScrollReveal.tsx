@@ -94,9 +94,25 @@ export function ScrollReveal() {
       });
       mo.observe(main, { childList: true, subtree: true });
 
+      // Re-measure whenever the page's size changes after setup (fonts, images, streamed
+      // sections, accordions). Without this, trigger points measured on a taller/shorter
+      // layout fire in the wrong place — e.g. content fading in after it has scrolled past.
+      let timer = 0;
+      let lastH = document.body.scrollHeight;
+      const ro = new ResizeObserver(() => {
+        const h = document.body.scrollHeight;
+        if (Math.abs(h - lastH) < 2) return;
+        lastH = h;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+      });
+      ro.observe(document.body);
+
       return () => {
         mo.disconnect();
+        ro.disconnect();
         cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
       };
     });
 
