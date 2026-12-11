@@ -10,7 +10,7 @@ import { formatCovers, surface } from "./shared";
  * Each division's signature section. Same heading, spacing and interaction
  * conventions — a different composition suited to the work:
  * telecom and solar as technical schematics, civil as an annotated building,
- * interiors and EV as a step-by-step sequence.
+ * interiors as a step-by-step sequence.
  */
 export function ServiceFeature({ s, tone }: { s: ServiceConfig; tone: Surface }) {
   const sf = surface(tone, s.key);

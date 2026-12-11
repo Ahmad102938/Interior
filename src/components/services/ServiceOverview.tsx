@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Check, Info } from "lucide-react";
+import { ArrowUpRight, Check, Info, PlugZap } from "lucide-react";
 import type { ServiceConfig, Surface } from "@/content/services";
 import { industries, industryHref } from "@/content/industries";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -65,6 +65,26 @@ export function ServiceOverview({ s, tone }: { s: ServiceConfig; tone: Surface }
               </dd>
             </div>
           </dl>
+          {s.overview.alsoDelivered && (
+            <aside className="relative flex gap-5 overflow-hidden bg-petrol p-6 text-white sm:p-7" data-reveal>
+              <span aria-hidden className="absolute top-0 left-0 h-0.5 w-12 bg-gold-pale" />
+              <span aria-hidden className="grid size-12 shrink-0 place-items-center bg-gold-pale text-petrol">
+                <PlugZap className="size-6" strokeWidth={1.75} />
+              </span>
+              <div>
+                <p className="eyebrow text-[0.6875rem] text-gold-pale">{s.overview.alsoDelivered.label}</p>
+                <h3 className="display mt-1.5 text-2xl leading-tight">{s.overview.alsoDelivered.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/80">{s.overview.alsoDelivered.copy}</p>
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {s.overview.alsoDelivered.points.map((p) => (
+                    <li key={p} className="border border-white/20 bg-white/[0.06] px-2.5 py-1 text-xs text-white/85">
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          )}
           <p className="flex gap-3 border-l-2 border-gold py-1 pl-4 text-sm leading-relaxed text-charcoal">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-gold-ink" />
             <span>

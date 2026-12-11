@@ -53,7 +53,7 @@ export const verticals: Vertical[] = [
       cta: "Explore Solar",
     },
     summary:
-      "On-site delivery for solar projects — structures erected, modules mounted, electrical equipment integrated and the plant commissioned and maintained.",
+      "On-site delivery for solar projects — structures erected, modules mounted, electrical equipment integrated and the plant commissioned and maintained. EV charging infrastructure is delivered within this vertical too.",
     headline: "Powering progress through clean energy.",
     highlights: [
       "Solar structure installation",
@@ -109,29 +109,6 @@ export const verticals: Vertical[] = [
     ],
     imageSlots: ["Completed commercial interior", "Office / retail", "Site execution"],
     industries: ["Corporate Offices", "Retail & Commercial Establishments"],
-  },
-  {
-    key: "ev",
-    slug: "e-mobility-ev-infrastructure",
-    number: "05",
-    title: "E-Mobility & EV Infrastructure",
-    shortTitle: "E-Mobility",
-    story: {
-      heading: "Building the charging network electric mobility needs.",
-      copy: "Charger installation, power distribution and grid coordination for EV charging sites.",
-      cta: "Explore E-Mobility",
-    },
-    summary:
-      "EV charging stations installed, powered and commissioned — with the electrical infrastructure, grid coordination and after-sales technical support behind them.",
-    headline: "Enabling the future of electric mobility.",
-    highlights: [
-      "EV charging station installation",
-      "Electrical infrastructure development",
-      "Power distribution & grid coordination",
-      "Maintenance & technical support",
-    ],
-    imageSlots: ["EV charging station", "Electrical panel / power distribution", "Charger commissioning"],
-    industries: ["Electric Mobility", "Power & Electrical Infrastructure"],
   },
 ];
 

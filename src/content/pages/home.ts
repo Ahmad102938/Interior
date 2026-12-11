@@ -50,7 +50,7 @@ export const homePage = {
       eyebrow: "Integrated Engineering & Infrastructure Solutions",
       title: "Building Infrastructure.",
       accent: "Empowering Progress.",
-      copy: "Telecom, solar, civil and industrial, commercial interiors and EV charging — planned, built and maintained by one team across India. Scroll to see a project take shape.",
+      copy: "Telecom, solar, civil and industrial, and commercial interiors — planned, built and maintained by one team across India. Scroll to see a project take shape.",
       primary: { label: "Start your project", href: "/request-a-quote" } satisfies Cta,
       secondary: { label: "Our services", href: "/services" } satisfies Cta,
     },
@@ -101,7 +101,7 @@ export const homePage = {
     outro: {
       primary: { label: "View projects", href: "/projects" } satisfies Cta,
       secondary: { label: "Request a quote", href: "/request-a-quote" } satisfies Cta,
-      alsoLine: "Also delivering telecom, solar and EV infrastructure",
+      alsoLine: "Also delivering telecom and solar infrastructure",
       alsoHref: "#verticals",
     },
     /**
@@ -138,7 +138,7 @@ export const homePage = {
       eyebrow: "Our business verticals",
       title: "Comprehensive Solutions.",
       accent: "One Trusted Partner.",
-      intro: "Five specialist verticals, each backed by the same planning, procurement and site discipline — so you deal with one accountable team.",
+      intro: "Four specialist verticals, each backed by the same planning, procurement and site discipline — so you deal with one accountable team.",
     } satisfies Heading,
     cardCta: "Explore service",
     /** Large image on each vertical panel. For your own photo: telecom: { src: "/images/…", alt: "…" } (no caption). */
@@ -147,7 +147,6 @@ export const homePage = {
       solar: { src: "/images/projects/solar.webp", alt: "Completed solar panel installation" },
       civil: { src: "/images/projects/const.jpg", alt: "Completed civil construction site" },
       interiors: { src: "/images/projects/int.png", alt: "Completed interior design project" },
-      ev: { src: "/images/projects/test1.jpg", alt: "Electrical testing instruments used during installation and commissioning" },
     }),
   },
 
@@ -157,7 +156,7 @@ export const homePage = {
       eyebrow: "Selected projects",
       title: "Proven Through",
       accent: "Projects.",
-      intro: "Completed and ongoing work from our five verticals — scope, location and highlights, shared with client approval.",
+      intro: "Completed and ongoing work from our four verticals — scope, location and highlights, shared with client approval.",
     } satisfies Heading,
     /** How many project cards to show before the "View all" tile. */
     limit: 6,
@@ -251,10 +250,10 @@ export const homePage = {
     /**
      * The benefit tiles — keep `copy` to one short line; the icon carries the idea.
      * icon: "layers" | "map" | "hardhat" | "workflow" | "shield" | "target" | "handshake".
-     * The first card is shown large, with the five verticals.
+     * The first card is shown large, with the four verticals.
      */
     whyCards: [
-      { title: "Integrated capabilities", copy: "Five verticals, one accountable team.", icon: "layers" },
+      { title: "Integrated capabilities", copy: "Four verticals, one accountable team.", icon: "layers" },
       { title: "Pan-India execution", copy: "Teams that mobilise across regions.", icon: "map" },
       { title: "Experienced professionals", copy: "Skilled engineers on every site.", icon: "hardhat" },
       { title: "End-to-end management", copy: "From site survey to handover.", icon: "workflow" },

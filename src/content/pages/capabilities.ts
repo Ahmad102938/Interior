@@ -59,7 +59,7 @@ export const capabilitiesPage = {
     heading: {
       eyebrow: "Across the verticals",
       title: "One Engineering Framework.",
-      accent: "Five Business Verticals.",
+      accent: "Four Business Verticals.",
       intro: "The same six capabilities sit behind every division. Which of them a project draws on — and how much — depends on its approved scope.",
     } satisfies Heading,
     frameworkLabel: "The framework",

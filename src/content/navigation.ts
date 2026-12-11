@@ -64,7 +64,6 @@ export const footerContent = {
     solar: "Solar & Renewables",
     civil: "Civil & Industrial",
     interiors: "Interiors & Fit-Out",
-    ev: "E-Mobility & EV",
   } as Record<VerticalKey, string>,
   companyTitle: "Company",
   contactTitle: "Get in touch",

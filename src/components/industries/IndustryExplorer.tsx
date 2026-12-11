@@ -9,20 +9,19 @@ import { cn } from "@/lib/utils";
 import { industriesPage } from "@/content/pages/industries";
 
 /*
- * Editorial grid — a dominant pair, two rows of three, then one wide banner —
- * so the sectors read as a composed spread rather than equal cards.
- * On tablet (2 columns) the first, fourth and last tiles run full width so no row is left half-empty.
+ * Editorial grid — a dominant pair, a row of three, a mirrored pair, then one wide
+ * banner — so the sectors read as a composed spread rather than equal cards.
+ * On tablet (2 columns) the first and last tiles run full width; the rest pair up.
  * Tiles beyond the pattern fall back to a third-width tile (lg) — never an unsized 1/12 column.
  */
 const layout = [
   "md:col-span-2 lg:col-span-7 lg:min-h-[36rem]",
   "lg:col-span-5 lg:min-h-[36rem]",
   "lg:col-span-4 lg:min-h-[30rem]",
-  "md:col-span-2 lg:col-span-4 lg:min-h-[30rem]",
   "lg:col-span-4 lg:min-h-[30rem]",
   "lg:col-span-4 lg:min-h-[30rem]",
-  "lg:col-span-4 lg:min-h-[30rem]",
-  "lg:col-span-4 lg:min-h-[30rem]",
+  "lg:col-span-5 lg:min-h-[32rem]",
+  "lg:col-span-7 lg:min-h-[32rem]",
 ];
 const WIDE = "md:col-span-2 lg:col-span-12 lg:min-h-[24rem]";
 const FALLBACK = "lg:col-span-4 lg:min-h-[30rem]";

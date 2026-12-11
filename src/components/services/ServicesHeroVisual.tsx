@@ -1,9 +1,9 @@
 import { BlueprintSheet, delay } from "@/components/ui/BlueprintSheet";
 
 /**
- * Services page hero visual — no text. Five solid tiles, one per vertical, in each
+ * Services page hero visual — no text. Four solid tiles, one per vertical, in each
  * vertical's colour and with a solid icon (telecom tower, solar panel, building + crane,
- * sofa + pendant lamp, EV charger), around one hub: five services, one execution partner.
+ * sofa + pendant lamp), around one hub: four services, one execution partner.
  *
  * Motion (globals.css → "Hero sheet visuals"): tiles pop in turn, the gold links draw out
  * from the hub, the hub settles; then light pulses travel hub → tile and the hub's ring
@@ -21,7 +21,7 @@ const tiles: Tile[] = [
   {
     key: "telecom",
     fill: "#24426b",
-    angle: -90,
+    angle: -135,
     icon: (bg) => (
       <>
         <path d="M0-24L13 24H-13Z" fill={IVORY} />
@@ -34,7 +34,7 @@ const tiles: Tile[] = [
   {
     key: "solar",
     fill: "#1d593f",
-    angle: -18,
+    angle: -45,
     icon: (bg) => (
       <>
         <circle cx="-15" cy="-21" r="7" fill={GOLD} />
@@ -47,7 +47,7 @@ const tiles: Tile[] = [
   {
     key: "civil",
     fill: "#3b3f43",
-    angle: 54,
+    angle: 45,
     icon: (bg) => (
       <>
         <rect x="-24" y="-4" width="24" height="30" fill={IVORY} />
@@ -70,7 +70,7 @@ const tiles: Tile[] = [
   {
     key: "interiors",
     fill: "#6b2633",
-    angle: 126,
+    angle: 135,
     icon: () => (
       <>
         <path d="M0-34V-22" stroke={IVORY} strokeWidth="1.5" />
@@ -80,21 +80,6 @@ const tiles: Tile[] = [
         <rect x="-29" y="1" width="8" height="20" rx="2" fill={IVORY} />
         <rect x="21" y="1" width="8" height="20" rx="2" fill={IVORY} />
         <path d="M-20 21V27M20 21V27" stroke={IVORY} strokeWidth="2.5" strokeLinecap="round" />
-      </>
-    ),
-  },
-  {
-    key: "ev",
-    fill: "#14535c",
-    angle: 198,
-    icon: (bg) => (
-      <>
-        <path d="M4-6C20-6 23 9 18 18" stroke={GOLD} strokeWidth="2.5" fill="none" strokeLinecap="round" />
-        <rect x="14" y="17" width="9" height="9" rx="1.5" fill={GOLD} />
-        <rect x="-20" y="-26" width="24" height="50" rx="3" fill={IVORY} />
-        <rect x="-16" y="-21" width="16" height="12" rx="1" fill={bg} />
-        <path d="M-6-4L-12 8H-7L-10 18L-1 4H-6L-3-4Z" fill={bg} />
-        <rect x="-24" y="23" width="32" height="4" fill={IVORY} />
       </>
     ),
   },
@@ -109,7 +94,7 @@ export function ServicesHeroVisual({ className }: { className?: string }) {
   return (
     <BlueprintSheet className={className}>
       <svg viewBox="0 0 500 400" className="absolute inset-0 size-full">
-        {/* Construction outline through the five tiles */}
+        {/* Construction outline through the four tiles */}
         <polygon points={placed.map((t) => `${t.x},${t.y}`).join(" ")} fill="none" stroke="rgb(255 255 255 / 0.14)" strokeDasharray="3 6" />
         <circle cx={HUB.x} cy={HUB.y} r={R} fill="none" stroke="rgb(216 195 152 / 0.16)" />
 

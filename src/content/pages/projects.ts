@@ -8,7 +8,7 @@ import { image, type Cta, type Heading } from "../types";
 export const projectsPage = {
   meta: {
     title: "Projects & Portfolio",
-    description: "See ADIDEV's project portfolio — telecom sites, solar installations, industrial sheds and warehouses, commercial fit-outs and EV charging work completed across India.",
+    description: "See ADIDEV's project portfolio — telecom sites, solar installations, industrial sheds and warehouses, and commercial fit-outs completed across India.",
   },
 
   hero: {

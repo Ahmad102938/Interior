@@ -21,7 +21,7 @@ export function ClientsSection() {
       <div className="container-page">
         <SectionHeading index="07" {...c.heading} align="split" />
         {/* Icon-led tiles: the idea at a glance, one short line each. The first reason is the
-            featured tile and shows the five verticals it refers to. */}
+            featured tile and shows the four verticals it refers to. */}
         <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4" data-reveal-stagger>
           {c.whyCards.map((w, i) => {
             const Icon = whyIcons[w.icon];

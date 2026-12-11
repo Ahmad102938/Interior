@@ -112,7 +112,7 @@ export const leadership: { name: string; designation: string; bio: string; statu
 ];
 
 export const faqs = [
-  { q: "What does ADIDEV do?", a: "We are an engineering and infrastructure company working across five verticals: telecom infrastructure, solar and renewable energy, civil and industrial construction, commercial interiors and fit-outs, and EV charging infrastructure. We also provide maintenance and technical services for operating sites." },
+  { q: "What does ADIDEV do?", a: "We are an engineering and infrastructure company working across four verticals: telecom infrastructure, solar and renewable energy (including EV charging infrastructure), civil and industrial construction, and commercial interiors and fit-outs. We also provide maintenance and technical services for operating sites." },
   { q: "Where are you based, and where do you work?", a: "ADIDEV was established in 2017 and is headquartered in Karnal, Haryana. We take on projects across India — share your site location in the enquiry and we will confirm mobilisation." },
   { q: "Can you take on just one part of a project?", a: "Yes. Clients engage us for complete turnkey scopes and for individual packages such as fibre laying, solar structure installation, an industrial shed or an office fit-out." },
   { q: "How is a project run once we award it?", a: "Every job follows six stages — requirement assessment, planning and engineering, procurement and coordination, execution and installation, quality and safety monitoring, and testing and handover." },

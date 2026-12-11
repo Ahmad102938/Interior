@@ -1,6 +1,6 @@
 /** /contact and /request-a-quote — both render the shared contact section (shared.ts → contact). */
 export const contactPage = {
-  meta: { title: "Contact Us", description: "Get in touch with ADIDEV Tele Infra Pvt. Ltd., Karnal, Haryana, about telecom, solar, civil, interior fit-out or EV infrastructure projects, vendor registration and partnerships." },
+  meta: { title: "Contact Us", description: "Get in touch with ADIDEV Tele Infra Pvt. Ltd., Karnal, Haryana, about telecom, solar, civil or interior fit-out projects, vendor registration and partnerships." },
 };
 
 export const quotePage = {

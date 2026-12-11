@@ -40,7 +40,6 @@ export const enquiryForm = {
       solar: "Solar & Renewable Energy",
       civil: "Civil Construction & Infrastructure",
       interiors: "Commercial Interior & Fit-Out",
-      ev: "E-Mobility & EV Infrastructure",
       other: "Other",
     } as Record<string, string>,
   },

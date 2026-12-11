@@ -28,6 +28,12 @@ export const solar: ServiceConfig = {
         "Dependable on-site support through commissioning",
       ],
     },
+    alsoDelivered: {
+      label: "Also within Solar",
+      title: "E-Mobility & EV Infrastructure",
+      copy: "Clean power and electric mobility go together. Our solar and electrical teams also install, power and commission EV charging points for commercial, public and residential sites.",
+      points: ["EV charger installation", "Power distribution & grid coordination", "Commissioning & support"],
+    },
   },
   capabilities: {
     intro: "Eight service lines from groundwork to long-term upkeep. Scope is agreed project by project.",

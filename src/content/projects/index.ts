@@ -24,7 +24,6 @@ export const projectCategories: { key: ProjectCategory; label: string; vertical:
   { key: "industrial", label: "Industrial Sheds & Warehouses", vertical: "civil" },
   { key: "interiors", label: "Commercial Interior & Fit-Out", vertical: "interiors" },
   { key: "renovation", label: "Renovation & Maintenance", vertical: "civil" },
-  { key: "ev", label: "E-Mobility & EV Infrastructure", vertical: "ev" },
 ];
 
 const PUBLIC: PublicationStatus[] = ["approved", "published"];

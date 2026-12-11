@@ -22,7 +22,7 @@ export const aboutIntro = {
   /** True, non-numeric facts — safe to publish. */
   // image: { src: "/images/projects/civil1.png", alt: "hero img" },
   facts: [
-    { label: "Business verticals", value: "Five" },
+    { label: "Business verticals", value: "Four" },
     { label: "Delivery model", value: "Concept to completion" },
     { label: "Project reach", value: "Pan-India" },
   ],
@@ -63,13 +63,11 @@ export const verticalRoles: Record<VerticalKey, string> = {
   telecom:
     "Our original line of business — network planning, fibre, I&C, IBS and the O&M that keeps operator sites live across circles.",
   solar:
-    "Structures, modules, electrical integration and commissioning that help solar developers bring clean power online.",
+    "Structures, modules, electrical integration and commissioning that help solar developers bring clean power online — plus EV charging infrastructure.",
   civil:
     "Industrial sheds, PEB structures, warehouses, foundations and flooring, built around how each facility will run.",
   interiors:
     "Offices, showrooms and retail spaces designed, visualised and fitted out as one turnkey package.",
-  ev:
-    "Charging stations, power distribution and grid coordination for the country's growing electric fleet.",
 };
 
 /** Industries served, and which verticals each draws on (single source: industries.ts; detail lives on /industries). */
@@ -131,7 +129,7 @@ export const aboutPage = {
   meta: {
     title: "About Us | Infrastructure Company in Karnal, Haryana",
     description:
-      "Founded in 2017 in Karnal, ADIDEV Tele Infra is a pan-India engineering partner for telecom, solar, civil and industrial, interior fit-out and EV infrastructure. Our vision, mission and values.",
+      "Founded in 2017 in Karnal, ADIDEV Tele Infra is a pan-India engineering partner for telecom, solar, civil and industrial, and interior fit-out. Our vision, mission and values.",
   },
   intro: {
     /** Hero image beside the intro. */
@@ -144,7 +142,7 @@ export const aboutPage = {
     intro: "Six principles that shape how we quote, plan, build and treat the people we work with.",
   },
   verticals: {
-    heading: { eyebrow: "Our business verticals", title: "Five verticals.", accent: "One trusted partner." },
+    heading: { eyebrow: "Our business verticals", title: "Four verticals.", accent: "One trusted partner." },
     intro: "Specialist teams in each vertical, backed by shared planning, procurement, site and quality functions.",
     /** Photo on each vertical tile (shown in full colour under a dark scrim). */
     images: imageMap<VerticalKey>({
@@ -152,7 +150,6 @@ export const aboutPage = {
       solar: { src: "/images/projects/solarimg.webp", alt: "Site team installing solar modules", position: "50% 40%" },
       civil: { src: "/images/projects/sur1.png", alt: "Engineers surveying a building construction site", position: "50% 60%" },
       interiors: { src: "/images/projects/int1.jpeg", alt: "Fitted-out office lounge with breakout seating", position: "50% 55%" },
-      ev: { src: "/images/projects/test1.jpg", alt: "Electrical testing instruments used during installation and commissioning", position: "50% 50%" },
     }),
     industriesLabel: "Industries we serve",
     industriesLink: { label: "Industry detail", href: "/industries" } satisfies Cta,
@@ -166,7 +163,7 @@ export const aboutPage = {
     centre: ["One delivery", "team"],
     /** Screen-reader title/description of the diagram. */
     diagramTitle: "ADIDEV integrated operating system",
-    diagramDescription: "Five business verticals around six shared disciplines, all connected to one delivery team.",
+    diagramDescription: "Four business verticals around six shared disciplines, all connected to one delivery team.",
   },
   method: {
     heading: { eyebrow: "Method & people", title: "From planning", accent: "to project handover." },
@@ -178,7 +175,7 @@ export const aboutPage = {
     heading: { eyebrow: "Responsible execution", title: "Quality, safety, sustainability —", accent: "built into the work." },
     link: { label: "Quality, safety & compliance", href: "/quality-safety-compliance" } satisfies Cta,
   },
-  journey: { heading: { eyebrow: "Our journey", title: "From telecom roots", accent: "to five verticals." }, timelineLabel: "Company journey" },
+  journey: { heading: { eyebrow: "Our journey", title: "From telecom roots", accent: "to four verticals." }, timelineLabel: "Company journey" },
   cta: {
     title: "Let's build",
     accent: "something great together.",

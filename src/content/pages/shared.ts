@@ -11,7 +11,7 @@ export const sharedContent = {
       eyebrow: "Contact us",
       title: "Let's Build",
       accent: "Something Great Together.",
-      intro: "Planning a telecom rollout, a solar facility, an industrial shed, a new office or an EV charging site? Tell us what you have in mind and our team will get back to you.",
+      intro: "Planning a telecom rollout, a solar facility, an industrial shed, or a new office? Tell us what you have in mind and our team will get back to you.",
     } satisfies Heading,
   },
 
@@ -27,7 +27,7 @@ export const sharedContent = {
   projectGallery: {
     allLabel: "All projects",
     emptyCategory: "No published projects in this category yet.",
-    viewAll: { eyebrow: "Portfolio", title: "View all", accent: "projects", copy: "Telecom, solar, civil, interiors and EV" },
+    viewAll: { eyebrow: "Portfolio", title: "View all", accent: "projects", copy: "Telecom, solar, civil and interiors" },
   },
 
   /** 3D hero static fallback (reduced motion / no WebGL). */

@@ -9,13 +9,13 @@ export const servicesPage = {
   meta: {
     title: "Our Services",
     description:
-      "Explore ADIDEV's five service verticals — telecom infrastructure, solar & renewable energy, civil & industrial construction, commercial interior fit-out and EV charging — plus maintenance and technical services.",
+      "Explore ADIDEV's four service verticals — telecom infrastructure, solar & renewable energy (including EV charging), civil & industrial construction and commercial interior fit-out — plus maintenance and technical services.",
   },
 
   hero: {
     heading: {
       eyebrow: "Our services",
-      title: "Five verticals.",
+      title: "Four verticals.",
       accent: "End-to-end delivery.",
       intro: "Planning, engineering, procurement, installation, commissioning, construction and maintenance — matched to what your business needs next.",
     } satisfies Heading,

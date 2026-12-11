@@ -56,17 +56,10 @@ export const history: Milestone[] = [
     status: "pending",
   },
   {
-    id: "ev",
-    period: "[Year]",
-    title: "E-mobility & EV infrastructure",
-    description: "EV charging installation, power distribution and grid coordination.",
-    status: "pending",
-  },
-  {
     id: "integrated",
     period: "Today",
     title: "One integrated operating model",
-    description: "Five verticals sharing one planning, procurement, execution and quality system.",
+    description: "Four verticals sharing one planning, procurement, execution and quality system.",
     status: "pending",
   },
 ];

@@ -7,7 +7,7 @@ import { image, type Cta, type Heading } from "../types";
 export const industriesPage = {
   meta: {
     title: "Industries We Serve",
-    description: "ADIDEV serves telecom, solar, power and electrical, electric mobility, warehousing, manufacturing, corporate office, retail and technology clients with engineering and infrastructure solutions.",
+    description: "ADIDEV serves telecom, solar, power and electrical, warehousing, manufacturing, corporate office, retail and technology clients with engineering and infrastructure solutions.",
   },
 
   hero: {
@@ -15,7 +15,7 @@ export const industriesPage = {
       eyebrow: "Industries we serve",
       title: "Where we",
       accent: "deliver.",
-      intro: "From operator networks and solar parks to factories, offices and EV charging hubs — the sectors where our teams are at work.",
+      intro: "From operator networks and solar parks to factories and offices — the sectors where our teams are at work.",
     } satisfies Heading,
     primary: { label: "Explore industries", href: "#industries" } satisfies Cta,
     secondary: { label: "View projects", href: "/projects" } satisfies Cta,
@@ -41,7 +41,7 @@ export const industriesPage = {
       eyebrow: "Business verticals",
       title: "Capabilities that",
       accent: "connect industries.",
-      intro: "Our five verticals combine differently in each sector. These are the usual pairings — exact scope is always agreed per project.",
+      intro: "Our four verticals combine differently in each sector. These are the usual pairings — exact scope is always agreed per project.",
     } satisfies Heading,
     servesLabel: "Typically serves",
   },

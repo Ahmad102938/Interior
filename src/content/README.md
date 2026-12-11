@@ -12,7 +12,7 @@ change content without touching them.
 | A reused render or the vertical images               | `media.ts`                             |
 | Company name, contact details                        | `company.ts`                           |
 | Header/menu labels, nav links, footer                | `navigation.ts`                        |
-| The five verticals (summary, highlights)             | `verticals.ts`                         |
+| The four verticals (summary, highlights)             | `verticals.ts`                         |
 | A service page's own copy, images and lists          | `services/<vertical>.ts`               |
 | Projects / case studies (text, photos, gallery)      | `projects/<vertical>.ts`               |
 | Industries (text, image, requirements)               | `industries.ts`                        |

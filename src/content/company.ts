@@ -6,7 +6,7 @@ export const company = {
   positioning: "Integrated Engineering & Infrastructure Solutions",
   tagline: ["Building Infrastructure.", "Empowering Progress."] as const,
   heroIntro:
-    "Turnkey engineering and infrastructure delivery across India — telecom networks, solar energy, civil and industrial works, commercial fit-outs and EV charging, taken from planning to commissioning.",
+    "Turnkey engineering and infrastructure delivery across India — telecom networks, solar energy, civil and industrial works and commercial fit-outs, taken from planning to commissioning.",
   howWeWork:
     "We plan carefully, coordinate vendors and people, execute on site and stay accountable until the project is handed over.",
   vision:
@@ -21,7 +21,7 @@ export const company = {
   seo: {
     siteName: "ADIDEV",
     description:
-      "ADIDEV is a Karnal-based engineering and infrastructure company delivering turnkey telecom, solar, civil and industrial, commercial interior and EV charging projects across India since 2017.",
+      "ADIDEV is a Karnal-based engineering and infrastructure company delivering turnkey telecom, solar, civil and industrial and commercial interior projects across India since 2017.",
   },
   website: "www.adidev.co.in",
   siteUrl: "https://www.adidev.co.in",

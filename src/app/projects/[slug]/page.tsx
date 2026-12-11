@@ -165,6 +165,16 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
         </div>
       </section>
 
+      {/* Photos first: what the visitor came to see, straight after the hero. */}
+      {hasMedia && (
+        <section id="gallery" data-nav-theme="light" className="section-y scroll-mt-20 bg-ivory">
+          <div className="container-page">
+            <SectionHeading {...copy.gallery} className="mb-10 lg:mb-12" />
+            <ProjectMedia images={p.gallery ?? []} videos={p.videos} name={p.name} />
+          </div>
+        </section>
+      )}
+
       {/* Information panel + overview, scope and highlights */}
       <section data-nav-theme="light" className="section-y bg-white">
         <div className="container-page grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
@@ -244,15 +254,6 @@ async function ProjectContent({ params }: { params: PageProps<"/projects/[slug]"
           </div>
         </div>
       </section>
-
-      {hasMedia && (
-        <section id="gallery" data-nav-theme="light" className="section-y scroll-mt-20 bg-ivory">
-          <div className="container-page">
-            <SectionHeading {...copy.gallery} className="mb-10 lg:mb-12" />
-            <ProjectMedia images={p.gallery ?? []} videos={p.videos} name={p.name} />
-          </div>
-        </section>
-      )}
 
       {/* Related service and related case studies */}
       <section data-nav-theme="light" className="section-y bg-white">

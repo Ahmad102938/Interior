@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
       : [],
   },
   partialPrefetching: true,
+  // E-Mobility & EV is no longer a separate vertical — it now sits within Solar.
+  async redirects() {
+    return [
+      { source: "/services/e-mobility-ev-infrastructure", destination: "/services/solar-renewable-energy", permanent: true },
+      { source: "/industries/electric-mobility", destination: "/services/solar-renewable-energy", permanent: true },
+    ];
+  },
   experimental: {
     // Tailwind output is small: shipping it in the HTML removes the
     // render-blocking stylesheet request on first visits (biggest win on slow mobile networks).

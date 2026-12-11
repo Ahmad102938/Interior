@@ -61,6 +61,8 @@ export type ServiceConfig = {
     scopeNote: string;
     /** Short list under the body — "why choose us", approach or supporting capabilities. */
     strengths: { label: string; points: string[] };
+    /** A related line of work delivered within this vertical (e.g. EV charging within Solar) — a short mention, not a separate service. */
+    alsoDelivered?: { label: string; title: string; copy: string; points: string[] };
   };
   capabilities: { intro: string; groups: CapabilityGroup[] };
   feature: { eyebrow: string; title: [string, string]; intro: string; navLabel: string } & ServiceFeature;

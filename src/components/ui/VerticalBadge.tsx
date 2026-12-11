@@ -6,7 +6,6 @@ export const verticalClasses: Record<VerticalKey, { bg: string; text: string; ac
   solar: { bg: "bg-emerald", text: "text-emerald", accent: "text-gold-pale", border: "border-emerald", dot: "bg-gold-pale" },
   civil: { bg: "bg-charcoal", text: "text-charcoal", accent: "text-gold-pale", border: "border-charcoal", dot: "bg-gold" },
   interiors: { bg: "bg-maroon", text: "text-maroon", accent: "text-gold-pale", border: "border-maroon", dot: "bg-gold-pale" },
-  ev: { bg: "bg-petrol", text: "text-petrol", accent: "text-gold-pale", border: "border-petrol", dot: "bg-gold" },
 };
 
 export function VerticalBadge({ vertical, children, className }: { vertical: VerticalKey; children: React.ReactNode; className?: string }) {

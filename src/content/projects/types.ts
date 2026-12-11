@@ -1,7 +1,7 @@
 import type { VerticalKey } from "@/config/theme";
 
-/** Portfolio browsing categories — distinct from the five business verticals. */
-export type ProjectCategory = "telecom" | "solar" | "civil" | "industrial" | "interiors" | "renovation" | "ev";
+/** Portfolio browsing categories — distinct from the four business verticals. */
+export type ProjectCategory = "telecom" | "solar" | "civil" | "industrial" | "interiors" | "renovation";
 
 /**
  * Publication workflow. Only "approved" and "published" records appear on the

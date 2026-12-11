@@ -17,7 +17,7 @@ export const brand = {
   border: "#E5DED3",
 } as const;
 
-export type VerticalKey = "telecom" | "solar" | "civil" | "interiors" | "ev";
+export type VerticalKey = "telecom" | "solar" | "civil" | "interiors";
 
 /** Fixed vertical colour mapping — used everywhere a vertical is represented. */
 export const verticalTheme: Record<
@@ -28,5 +28,4 @@ export const verticalTheme: Record<
   solar: { primary: brand.emerald, secondary: brand.ivory, accent: brand.paleGold, onPrimary: brand.white },
   civil: { primary: brand.charcoal, secondary: brand.white, accent: brand.gold, onPrimary: brand.white },
   interiors: { primary: brand.maroon, secondary: brand.ivory, accent: brand.paleGold, onPrimary: brand.white },
-  ev: { primary: brand.petrol, secondary: brand.white, accent: brand.paleGold, onPrimary: brand.white },
 };

@@ -13,7 +13,6 @@ export const verticalOptions = [
   { value: "solar", label: "Solar & Renewable Energy" },
   { value: "civil", label: "Civil Construction & Infrastructure" },
   { value: "interiors", label: "Commercial Interior & Fit-Out" },
-  { value: "ev", label: "E-Mobility & EV Infrastructure" },
   { value: "other", label: "Other" },
 ] as const;
 
