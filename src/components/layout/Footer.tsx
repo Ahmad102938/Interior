@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import { contact } from "@/content/company";
+import { contact, contactLines } from "@/content/company";
 import { footerContent as t, footerQuickLinks } from "@/content/navigation";
 import { verticals, serviceHref } from "@/content/verticals";
 import { isPublishable } from "@/lib/content";
@@ -18,9 +18,10 @@ import { BackToTop } from "./BackToTop";
  */
 export function Footer() {
   const contactRows = [
-    { ...contact.email, icon: Mail, href: `mailto:${contact.email.value}` },
-    { ...contact.phone, icon: Phone, href: `tel:${contact.phone.value.replace(/\s/g, "")}` },
-    { ...contact.office, icon: MapPin, href: undefined },
+    { ...contact.email, icon: Mail },
+    { ...contact.phone, icon: Phone },
+    { ...contact.office, icon: MapPin },
+    { ...contact.regional, icon: MapPin },
   ].filter((c) => isPublishable(c.status));
   const social = contact.social.filter((s) => isPublishable(s.status));
 
@@ -30,7 +31,7 @@ export function Footer() {
 
       <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 pt-12 pb-10 sm:gap-x-10 md:grid-cols-3 lg:grid-cols-12 lg:gap-x-8 lg:pt-20 lg:pb-14">
         {/* Brand */}
-        <div className="col-span-2 md:col-span-3 lg:col-span-4 lg:pr-8">
+        <div className="col-span-2 md:col-span-3 lg:col-span-3 lg:pr-8">
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65">{t.blurb}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4">
@@ -99,7 +100,7 @@ export function Footer() {
         </nav>
 
         {/* Contact */}
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-3">
           {/* One heading that is also the way to the contact page — no separate "Contact us" link. */}
           <h2 className="eyebrow text-[0.6875rem] text-gold-pale">
             <Link href={t.contactHref} className="group inline-flex items-center gap-2 transition-colors hover:text-white">
@@ -113,13 +114,17 @@ export function Footer() {
                 <c.icon aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={1.5} />
                 <span className="min-w-0">
                   <span className="sr-only">{c.label}: </span>
-                  {c.href && c.status === "verified" ? (
-                    <a href={c.href} className="break-words hover:text-white">
-                      {c.value}
-                    </a>
-                  ) : (
-                    c.value
-                  )}
+                  {contactLines(c).map((l) => (
+                    <span key={l.value} className="block">
+                      {l.href && c.status === "verified" ? (
+                        <a href={l.href} className="[overflow-wrap:anywhere] hover:text-white">
+                          <EmailBreak value={l.value} />
+                        </a>
+                      ) : (
+                        l.value
+                      )}
+                    </span>
+                  ))}
                   <PendingBadge status={c.status} className="ml-2 align-middle" />
                 </span>
               </li>
@@ -155,6 +160,19 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
       {children}
       <ArrowUpRight aria-hidden className="size-3 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-60" />
     </Link>
+  );
+}
+
+/** Lets an email address wrap after the "@" rather than mid-word. */
+function EmailBreak({ value }: { value: string }) {
+  const at = value.indexOf("@");
+  if (at < 0) return <>{value}</>;
+  return (
+    <>
+      {value.slice(0, at + 1)}
+      <wbr />
+      {value.slice(at + 1)}
+    </>
   );
 }
 

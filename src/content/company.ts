@@ -37,9 +37,16 @@ export type Metric = {
   detail: string;
   status: Status;
   note?: string;
+  /** Count the number up from zero when it scrolls into view. */
+  countUp?: boolean;
 };
 
-export type ContactFact = { label: string; value: string; href?: string; status: Status };
+export type ContactLine = { value: string; href?: string };
+/** `value`/`href` is the primary entry; `lines`, when set, lists every entry (e.g. several emails). */
+export type ContactFact = { label: string; value: string; href?: string; lines?: ContactLine[]; status: Status };
+
+/** Every entry of a contact fact, one per line. */
+export const contactLines = (c: ContactFact): ContactLine[] => c.lines ?? [{ value: c.value, href: c.href }];
 
 export const contact: {
   office: ContactFact;
@@ -49,11 +56,20 @@ export const contact: {
   regional: ContactFact;
   social: { label: string; href: string; status: Status }[];
 } = {
-  office: { label: "Head office", value: "Karnal, Haryana, India", status: "verified" },
-  phone: { label: "Official phone", value: "[Number]", status: "pending" },
-  email: { label: "Business email", value: "[Email]", status: "pending" },
+  office: { label: "Head office", value: "DF 162, Behind Herbal Park, Gharaunda, Distt. Karnal, Haryana\u00a0–\u00a0132114", status: "verified" },
+  phone: { label: "Official phone", value: "+91 88268 21188", href: "tel:+918826821188", status: "verified" },
+  email: {
+    label: "Business email",
+    value: "sandeep.rana@adidev.co.in",
+    href: "mailto:sandeep.rana@adidev.co.in",
+    lines: [
+      { value: "sandeep.rana@adidev.co.in", href: "mailto:sandeep.rana@adidev.co.in" },
+      { value: "growth@adidev.co.in", href: "mailto:growth@adidev.co.in" },
+    ],
+    status: "verified",
+  },
   website: { label: "Website", value: "www.adidev.co.in", href: "https://www.adidev.co.in", status: "verified" },
-  regional: { label: "Regional offices", value: "[Verified office addresses]", status: "pending" },
+  regional: { label: "Regional office", value: "Lake View Residency, 2nd Floor, Plot No. 79, Pocket 10, Sector 23B, Dwarka, New Delhi", status: "verified" },
   social: [
     { label: "LinkedIn", href: "#", status: "pending" },
     { label: "Instagram", href: "#", status: "pending" },

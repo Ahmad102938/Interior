@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { headerContent, isActivePath, mainNav } from "@/content/navigation";
-import { contact } from "@/content/company";
+import { contact, contactLines } from "@/content/company";
 import { isPublishable } from "@/lib/content";
 import { Logo } from "@/components/ui/Logo";
 import { verticalClasses } from "@/components/ui/VerticalBadge";
@@ -65,7 +65,7 @@ export function MobileMenu({ tone }: { tone: "light" | "dark" }) {
   }, [open]);
 
   const phone = isPublishable(contact.phone.status) ? contact.phone.value : null;
-  const email = isPublishable(contact.email.status) ? contact.email.value : null;
+  const emails = isPublishable(contact.email.status) ? contactLines(contact.email) : [];
 
   return (
     <>
@@ -187,11 +187,11 @@ export function MobileMenu({ tone }: { tone: "light" | "dark" }) {
                       Call {phone}
                     </a>
                   )}
-                  {email && (
-                    <a href={`mailto:${email}`} className="text-center text-sm text-white/65 hover:text-gold-pale">
-                      {email}
+                  {emails.map((e) => (
+                    <a key={e.value} href={e.href} className="break-words text-center text-sm text-white/65 hover:text-gold-pale">
+                      {e.value}
                     </a>
-                  )}
+                  ))}
                 </div>
               </div>
             </div>

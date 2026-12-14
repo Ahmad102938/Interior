@@ -125,10 +125,10 @@ export const homePage = {
      * and set status: "verified" to publish them.
      */
     metrics: [
-      { id: "experience", value: "2017", label: "Year established", detail: "Headquartered in Karnal, Haryana.", status: "verified" },
-      { id: "states", value: "[00]", label: "States with project presence", detail: "Operational footprint across Indian states.", status: "verified", note: "Figma draft shows 18 States — unverified." },
-      { id: "sites", value: "[0,000+]", label: "Telecom sites supported", detail: "Site development, installation and allied works.", status: "verified", note: "Figma draft shows 1,000+ LTE — unverified." },
-      { id: "team", value: "[000+]", label: "Engineers & site professionals", detail: "Project management, engineering and site supervision.", status: "verified" },
+      { id: "experience", value: "2017", label: "Year Established", detail: "Headquartered in Karnal, Haryana.", status: "verified" },
+      { id: "presence", value: "Pan-India", label: "Project Presence", detail: "Infrastructure projects across India.", status: "verified" },
+      { id: "team", value: "120+", label: "Workforce Strength", detail: "Engineers, technicians and site professionals.", status: "verified", countUp: true },
+      { id: "verticals", value: "04", label: "Core Business Verticals", detail: "Telecom, Solar, Civil & Industrial, Commercial Interiors.", status: "verified", countUp: true },
     ] as Metric[],
   },
 
@@ -263,26 +263,22 @@ export const homePage = {
     ] as { title: string; copy: string; icon: "layers" | "map" | "hardhat" | "workflow" | "shield" | "target" | "handshake" }[],
     logosLabel: "Organisations we have worked with",
     /**
-     * Client / partner logos — publish only with permission.
-     * logo: e.g. "/images/company/clients/acme.png" (transparent PNG or SVG; shown greyscale).
-     */
-    /**
      * Organisations ADIDEV has worked with (client website content, Dec 2026).
-     * The client asks that names and logos go live only after permission and the nature of
-     * each relationship are confirmed — set status: "verified" per name once cleared.
+     * All nine approved by the client for publication (Dec 2026).
+     * logo: a file in public/images/company (cleaned and upscaled, white background).
+     * Without a logo the name is shown as text.
      */
     logos: [
-      "Bondada Group",
-      "Indian Oil",
-      "HFCL Group",
-      "Micada Group, Haryana",
-      "Indus Towers",
-      "Vodafone Idea",
-      "Jio",
-      "Crest Digital",
-      "Tower Vision",
-      "DuDigital Global",
-    ].map((name) => ({ name, status: "pending" as Status })) as { name: string; logo?: string; status: Status }[],
+      { name: "Bondada Group", logo: "/images/company/bondada-group.webp" },
+      { name: "Indian Oil", logo: "/images/company/indian-oil.webp" },
+      { name: "HFCL Group", logo: "/images/company/hfcl-group.webp" },
+      { name: "MICADA Haryana", logo: "/images/company/micada-haryana.webp" },
+      { name: "Indus Towers", logo: "/images/company/indus-towers.webp" },
+      { name: "Vodafone Idea", logo: "/images/company/vodafone-idea.webp" },
+      { name: "Jio", logo: "/images/company/jio.webp" },
+      { name: "Crest Digitel", logo: "/images/company/crest-digitel.webp" },
+      { name: "Tower Vision", logo: "/images/company/tower-vision.webp" },
+    ].map((l) => ({ ...l, status: "verified" as Status })) as { name: string; logo?: string; status: Status }[],
     /** Genuine, approved quotes only. e.g. { quote: "…", author: "Name", role: "Title, Company", status: "verified" } */
     testimonials: [] as { quote: string; author: string; role: string; status: Status }[],
   },

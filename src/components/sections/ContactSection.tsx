@@ -1,9 +1,10 @@
-import { contact } from "@/content/company";
+import { contact, contactLines } from "@/content/company";
 import { isPublishable } from "@/lib/content";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PendingBadge } from "@/components/ui/PendingBadge";
 import { EnquiryForm } from "./EnquiryForm";
 import { sharedContent } from "@/content/pages/shared";
+import { cn } from "@/lib/utils";
 
 export function ContactSection({ index = "08", headingLevel = "h2" }: { index?: string; headingLevel?: "h1" | "h2" }) {
   const rows = [contact.office, contact.phone, contact.email, contact.regional, contact.website].filter((c) => isPublishable(c.status));
@@ -22,14 +23,18 @@ export function ContactSection({ index = "08", headingLevel = "h2" }: { index?: 
             {rows.map((r) => (
               <div key={r.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
                 <dt className="eyebrow text-gold-pale">{r.label}</dt>
-                <dd className="flex items-center gap-2 text-sm text-white/85">
-                  {r.href ? (
-                    <a href={r.href} className="hover:text-gold-pale">
-                      {r.value}
-                    </a>
-                  ) : (
-                    r.value
-                  )}
+                <dd className="flex min-w-0 items-center gap-2 text-sm text-white/85">
+                  <span className={cn("flex min-w-0 flex-col gap-1", r.lines && "sm:items-end sm:text-right")}>
+                    {contactLines(r).map((l) =>
+                      l.href ? (
+                        <a key={l.value} href={l.href} className="break-words hover:text-gold-pale">
+                          {l.value}
+                        </a>
+                      ) : (
+                        <span key={l.value}>{l.value}</span>
+                      ),
+                    )}
+                  </span>
                   <PendingBadge status={r.status} />
                 </dd>
               </div>

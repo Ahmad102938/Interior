@@ -1,10 +1,20 @@
-import { MAX_FILE_BYTES, readFields, validateFields, validateFile } from "@/lib/validation/enquiry";
+import { MAX_FILE_BYTES, readFields, validateFields, validateFile, type EnquiryFields } from "@/lib/validation/enquiry";
+import { addressList, sendEmail } from "@/lib/email/resend";
+import { confirmationEmail, makeReference, teamEmail } from "@/lib/email/enquiry-emails";
 
 /**
- * Enquiry intake. Validates everything server-side and forwards the submission
- * to the management-approved recipient via ENQUIRY_WEBHOOK_URL (e.g. a CRM,
- * Zapier/Make hook or email service endpoint). Success is returned ONLY when
- * that delivery is confirmed — if no recipient is configured, the API says so.
+ * Enquiry and job-application intake (both forms post here). Validates everything
+ * server-side, then delivers the submission:
+ *
+ *  1. Email (preferred) — when RESEND_API_KEY is set: the team gets every field with the
+ *     upload attached (Reply-To = the sender), and the sender gets a confirmation email.
+ *     Job applications go to CAREERS_TO when set, otherwise ENQUIRY_TO.
+ *  2. Webhook (optional) — when ENQUIRY_WEBHOOK_URL is set, the submission is also
+ *     forwarded there (CRM, Zapier/Make, Google Sheets…).
+ *
+ * Success is returned ONLY when the team delivery is confirmed. If nothing is configured,
+ * the API says so — it never fakes success. A failed confirmation email is logged but does
+ * not fail the submission, because the team already has it.
  */
 
 // Magic-number checks for the binary types we accept (extension alone is spoofable).
@@ -71,9 +81,10 @@ export async function POST(request: Request) {
   }
   if (Object.keys(errors).length) return json({ ok: false, errors }, 422);
 
+  const apiKey = process.env.RESEND_API_KEY;
   const webhook = process.env.ENQUIRY_WEBHOOK_URL;
-  if (!webhook) {
-    console.error("[enquiry] ENQUIRY_WEBHOOK_URL is not configured — enquiry NOT delivered.");
+  if (!apiKey && !webhook) {
+    console.error("[enquiry] Neither RESEND_API_KEY nor ENQUIRY_WEBHOOK_URL is configured — enquiry NOT delivered.");
     return json(
       { ok: false, error: "Online enquiries are temporarily unavailable. Please contact us directly — your enquiry has not been sent." },
       503,
@@ -81,21 +92,48 @@ export async function POST(request: Request) {
   }
 
   try {
-    const out = new FormData();
-    for (const [k, v] of Object.entries(fields)) out.append(k, v);
-    out.append("submittedAt", new Date().toISOString());
-    if (file) out.append("document", file, file.name);
-    const res = await fetch(webhook, {
-      method: "POST",
-      body: out,
-      headers: process.env.ENQUIRY_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.ENQUIRY_WEBHOOK_TOKEN}` } : undefined,
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) throw new Error(`Recipient responded ${res.status}`);
+    if (apiKey) await deliverByEmail(apiKey, fields, file);
+    if (webhook) await deliverByWebhook(webhook, fields, file);
   } catch (err) {
     console.error("[enquiry] delivery failed:", err);
     return json({ ok: false, error: "We could not deliver your enquiry. Please try again shortly — it has not been sent." }, 502);
   }
 
   return json({ ok: true }, 200);
+}
+
+async function deliverByEmail(apiKey: string, fields: EnquiryFields, file: File | null) {
+  const from = process.env.ENQUIRY_FROM;
+  const enquiryTo = addressList(process.env.ENQUIRY_TO);
+  const careersTo = addressList(process.env.CAREERS_TO);
+  const to = fields.enquiryType === "Careers" && careersTo.length ? careersTo : enquiryTo;
+  if (!from || !to.length) throw new Error("ENQUIRY_FROM and ENQUIRY_TO must be set to deliver by email.");
+
+  // One reference number, shown in both emails, so the team and the sender can refer to it.
+  const ref = makeReference();
+  const attachments = file ? [{ filename: file.name, content: Buffer.from(await file.arrayBuffer()).toString("base64") }] : undefined;
+  await sendEmail({ ...teamEmail(fields, from, to, ref, file?.name), attachments }, apiKey);
+
+  if (process.env.SEND_CONFIRMATION !== "false") {
+    try {
+      // Replies to the confirmation reach the same team inbox.
+      await sendEmail(confirmationEmail(fields, from, ref, to[0]), apiKey);
+    } catch (err) {
+      console.error("[enquiry] confirmation email failed (team email was delivered):", err);
+    }
+  }
+}
+
+async function deliverByWebhook(webhook: string, fields: EnquiryFields, file: File | null) {
+  const out = new FormData();
+  for (const [k, v] of Object.entries(fields)) out.append(k, v);
+  out.append("submittedAt", new Date().toISOString());
+  if (file) out.append("document", file, file.name);
+  const res = await fetch(webhook, {
+    method: "POST",
+    body: out,
+    headers: process.env.ENQUIRY_WEBHOOK_TOKEN ? { Authorization: `Bearer ${process.env.ENQUIRY_WEBHOOK_TOKEN}` } : undefined,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
 }

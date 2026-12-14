@@ -120,8 +120,8 @@ export const companyFacts: { label: string; value: string; status: Status; note?
   { label: "Established", value: "2017", status: "verified" },
   { label: "Headquarters", value: "Karnal, Haryana", status: "verified" },
   { label: "Legal name", value: "ADIDEV TELE INFRA PRIVATE LIMITED", status: "verified" },
-  { label: "Team strength", value: "[Verified team size]", status: "pending" },
-  { label: "Offices", value: "[Verified office locations]", status: "pending" },
+  { label: "Team strength", value: "120+ professionals", status: "verified" },
+  { label: "Offices", value: "Karnal · New Delhi", status: "verified" },
 ];
 
 /** Section headings, labels and images for /about, in page order. */

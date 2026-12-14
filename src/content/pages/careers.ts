@@ -18,5 +18,5 @@ export const careersPage = {
   openings: [] as { role: string; location: string; department: string }[],
   /** `{count}` is replaced with the number of openings. */
   openingsText: "{count} current openings.",
-  noOpeningsText: "There are no published openings right now. Send your details using the form — “Careers” is already selected, and you can attach your resume in step 2.",
+  noOpeningsText: "There are no published openings right now. Send your details and resume using the form, and we will contact you when a suitable role opens.",
 };

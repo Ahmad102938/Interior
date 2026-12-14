@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
-import { EnquiryForm } from "@/components/sections/EnquiryForm";
+import { CareersForm } from "@/components/careers/CareersForm";
 import { careersPage as page } from "@/content/pages/careers";
 import { crumbsFor } from "@/content/navigation";
 import { CareersHeroVisual } from "@/components/careers/CareersHeroVisual";
@@ -31,7 +31,7 @@ export default function CareersPage() {
               {openings.length ? page.openingsText.replace("{count}", String(openings.length)) : page.noOpeningsText}
             </p>
           </div>
-          <EnquiryForm defaultType="Careers" />
+          <CareersForm />
         </div>
       </section>
     </>

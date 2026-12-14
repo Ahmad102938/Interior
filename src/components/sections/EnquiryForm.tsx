@@ -25,11 +25,12 @@ const STEP_FIELDS: ErrKey[][] = [
   ["fullName", "company", "email", "phone", "consent"],
 ];
 
+/** Client-facing choices only: job applications use the careers form on /careers. */
 const ROUTES = t.routes;
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
 
-export function EnquiryForm({ defaultType = "Project", tone = "light" }: { defaultType?: (typeof enquiryTypes)[number]; tone?: "light" | "dark" }) {
+export function EnquiryForm({ defaultType = "Project", tone = "light" }: { defaultType?: Exclude<(typeof enquiryTypes)[number], "Careers">; tone?: "light" | "dark" }) {
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [type, setType] = useState<string>(defaultType);
@@ -187,7 +188,6 @@ export function EnquiryForm({ defaultType = "Project", tone = "light" }: { defau
                   key={r.value}
                   className={cn(
                     "relative flex cursor-pointer flex-col border px-4 py-3 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy",
-                    r.value === "Careers" && "sm:col-span-2 sm:flex-row sm:items-baseline sm:gap-3",
                     type === r.value ? "border-navy bg-white" : "border-line hover:border-navy/40",
                   )}
                 >
@@ -196,7 +196,7 @@ export function EnquiryForm({ defaultType = "Project", tone = "light" }: { defau
                     <span className={cn("size-2 rounded-full bg-maroon transition-transform", type === r.value ? "scale-100" : "scale-0")} />
                   </span>
                   <span className="pr-6 text-sm font-semibold text-navy">{r.title}</span>
-                  <span className={cn("text-xs leading-relaxed text-slate", r.value === "Careers" ? "mt-1 sm:mt-0" : "mt-1", type !== r.value && "max-sm:hidden")}>{r.copy}</span>
+                  <span className={cn("mt-1 text-xs leading-relaxed text-slate", type !== r.value && "max-sm:hidden")}>{r.copy}</span>
                 </label>
               ))}
             </div>
@@ -363,13 +363,13 @@ function Step({ index, active, children }: { index: number; active: number; chil
   );
 }
 
-const input = (error?: string) =>
+export const input = (error?: string) =>
   cn(
     "block min-h-12 w-full border bg-ivory-soft px-3.5 text-[0.9375rem] text-charcoal transition-colors placeholder:text-slate/60 focus:border-navy focus:bg-white focus:outline-none",
     error ? "border-maroon" : "border-line",
   );
 
-function Field({
+export function Field({
   label,
   name,
   error,
@@ -397,7 +397,14 @@ function Field({
   return (
     <div className={className}>
       {isFile ? (
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-navy">{label}</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-navy">
+          {label}
+          {required && (
+            <span aria-hidden className="ml-1 text-maroon">
+              *
+            </span>
+          )}
+        </p>
       ) : (
         <label htmlFor={id} className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-navy">
           {label}

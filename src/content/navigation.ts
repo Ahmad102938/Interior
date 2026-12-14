@@ -21,11 +21,11 @@ export const mainNav: NavItem[] = [
   },
   { label: "Projects", href: "/projects", primary: true },
   { label: "Our Clients", href: "/clients-partners", primary: true },
-  { label: "Careers", href: "/careers" },
-  { label: "Contact Us", href: "/contact", primary: true },
   { label: "Industries", href: "/industries" },
   { label: "Capabilities", href: "/capabilities" },
   { label: "Quality & Safety", href: "/quality-safety-compliance" },
+  { label: "Careers", href: "/careers" },
+  { label: "Contact Us", href: "/contact", primary: true },
 ];
 
 export const isActivePath = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));

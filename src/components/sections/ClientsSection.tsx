@@ -63,12 +63,25 @@ export function ClientsSection() {
         {logos.length > 0 && (
           <div className="mt-12 lg:mt-16" data-reveal>
             <p className="eyebrow text-gold-ink">{c.logosLabel}</p>
-            <ul className="mt-6 grid grid-cols-2 border-t border-l border-line sm:grid-cols-3 lg:grid-cols-5">
-              {logos.map((l) => (
-                <li key={l.name} className="flex h-20 flex-col items-center justify-center gap-1.5 border-r border-b border-line px-3 text-center text-[0.8125rem] font-semibold tracking-tight text-navy/60 grayscale transition-[filter,color] duration-300 hover:text-navy hover:grayscale-0 sm:h-24">
+            {/* 3 × 3 from tablet up; on phones two per row, and an odd last logo spans the row so there is no empty cell. */}
+            <ul className="mt-6 grid grid-cols-2 border-t border-l border-line sm:grid-cols-3">
+              {logos.map((l, i) => (
+                <li
+                  key={l.name}
+                  className={cn(
+                    "flex h-24 flex-col items-center justify-center gap-1.5 border-r border-b border-line px-4 text-center text-[0.8125rem] font-semibold tracking-tight text-navy/60 transition-colors duration-300 hover:text-navy sm:h-28 sm:px-6 lg:h-32",
+                    logos.length % 2 === 1 && i === logos.length - 1 && "col-span-2 sm:col-span-1",
+                  )}
+                >
                   {l.logo ? (
-                    <span className="relative h-12 w-full">
-                      <Image src={l.logo} alt={l.name} fill sizes="200px" className="object-contain" />
+                    <span className="relative h-14 w-full sm:h-16 lg:h-20">
+                      <Image
+                        src={l.logo}
+                        alt={l.name}
+                        fill
+                        sizes="(min-width: 1024px) 320px, (min-width: 640px) 30vw, 45vw"
+                        className="object-contain mix-blend-multiply"
+                      />
                     </span>
                   ) : (
                     l.name
