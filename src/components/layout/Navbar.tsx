@@ -140,18 +140,18 @@ export function Navbar() {
       <div className="container-page flex h-[4.5rem] items-center gap-6 lg:h-20">
         <Logo tone={light ? "dark" : "light"} className="shrink-0" />
 
-        <nav aria-label="Main" className="ml-auto hidden lg:block">
+        <nav aria-label="Main" className="ml-auto hidden xl:block">
           <ul className="flex items-center">
             {mainNav.slice(1).map((item) => {
               const active = isActivePath(pathname, item.href);
               return (
-                <li key={item.href} className={cn("group relative", !item.primary && "hidden xl:block")}>
+                <li key={item.href} className="group relative">
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     aria-haspopup={item.children ? "true" : undefined}
                     className={cn(
-                      "relative flex h-11 items-center gap-1 px-2.5 text-[0.8125rem] font-medium whitespace-nowrap transition-colors 2xl:px-3.5",
+                      "relative flex h-11 items-center gap-1 px-2 text-[0.8125rem] font-medium whitespace-nowrap transition-colors",
                       light ? "text-charcoal/80 hover:text-navy" : "text-white/75 hover:text-white",
                       active && (light ? "text-navy" : "text-white"),
                     )}
@@ -161,7 +161,7 @@ export function Navbar() {
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute inset-x-2.5 bottom-1.5 h-px origin-left bg-gold transition-transform duration-300 2xl:inset-x-3.5",
+                        "absolute inset-x-2 bottom-1.5 h-px origin-left bg-gold transition-transform duration-300",
                         active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                       )}
                     />
@@ -197,7 +197,7 @@ export function Navbar() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-2 xl:ml-4">
+        <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-2">
           <Button href={headerContent.quoteCta.href} variant="primary" arrow={false} className="hidden h-11 min-h-0 px-5 text-xs sm:inline-flex">
             {headerContent.quoteCta.label}
           </Button>

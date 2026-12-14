@@ -12,14 +12,14 @@ import { homePage } from "@/content/pages/home";
 const whyIcons = { layers: Layers, map: MapPinned, hardhat: HardHat, workflow: Workflow, shield: ShieldCheck, target: Target, handshake: Handshake };
 
 /** Why Adidev, approved client logos, testimonials and resources. */
-export function ClientsSection() {
+export function ClientsSection({ index = "04" }: { index?: string }) {
   const c = homePage.clients;
   const logos = publishable(c.logos);
   const quotes = publishable(c.testimonials);
   return (
     <section id="clients" data-nav-theme="light" className="section-y bg-white">
       <div className="container-page">
-        <SectionHeading index="07" {...c.heading} align="split" />
+        <SectionHeading index={index} {...c.heading} align="split" />
         {/* Icon-led tiles: the idea at a glance, one short line each. The first reason is the
             featured tile and shows the four verticals it refers to. */}
         <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4" data-reveal-stagger>
@@ -63,23 +63,23 @@ export function ClientsSection() {
         {logos.length > 0 && (
           <div className="mt-12 lg:mt-16" data-reveal>
             <p className="eyebrow text-gold-ink">{c.logosLabel}</p>
-            {/* 3 × 3 from tablet up; on phones two per row, and an odd last logo spans the row so there is no empty cell. */}
-            <ul className="mt-6 grid grid-cols-2 border-t border-l border-line sm:grid-cols-3">
+            {/* Ten logos: 5 × 2 from tablet up, 2 × 5 on phones. An odd last logo spans the phone row so there is no empty cell. */}
+            <ul className="mt-6 grid grid-cols-2 border-t border-l border-line md:grid-cols-5">
               {logos.map((l, i) => (
                 <li
                   key={l.name}
                   className={cn(
-                    "flex h-24 flex-col items-center justify-center gap-1.5 border-r border-b border-line px-4 text-center text-[0.8125rem] font-semibold tracking-tight text-navy/60 transition-colors duration-300 hover:text-navy sm:h-28 sm:px-6 lg:h-32",
-                    logos.length % 2 === 1 && i === logos.length - 1 && "col-span-2 sm:col-span-1",
+                    "flex h-24 flex-col items-center justify-center gap-1.5 border-r border-b border-line px-5 text-center text-[0.8125rem] font-semibold tracking-tight text-navy/60 transition-colors duration-300 hover:text-navy sm:h-28 md:px-4 lg:h-32 lg:px-6",
+                    logos.length % 2 === 1 && i === logos.length - 1 && "col-span-2 md:col-span-1",
                   )}
                 >
                   {l.logo ? (
-                    <span className="relative h-14 w-full sm:h-16 lg:h-20">
+                    <span className="relative h-12 w-full max-w-[8.5rem] sm:h-14 lg:h-16 lg:max-w-[10rem]">
                       <Image
                         src={l.logo}
                         alt={l.name}
                         fill
-                        sizes="(min-width: 1024px) 320px, (min-width: 640px) 30vw, 45vw"
+                        sizes="(min-width: 768px) 20vw, 45vw"
                         className="object-contain mix-blend-multiply"
                       />
                     </span>

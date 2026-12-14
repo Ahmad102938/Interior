@@ -264,7 +264,7 @@ export const homePage = {
     logosLabel: "Organisations we have worked with",
     /**
      * Organisations ADIDEV has worked with (client website content, Dec 2026).
-     * All nine approved by the client for publication (Dec 2026).
+     * All ten approved by the client for publication (Dec 2026).
      * logo: a file in public/images/company (cleaned and upscaled, white background).
      * Without a logo the name is shown as text.
      */
@@ -278,6 +278,7 @@ export const homePage = {
       { name: "Jio", logo: "/images/company/jio.webp" },
       { name: "Crest Digitel", logo: "/images/company/crest-digitel.webp" },
       { name: "Tower Vision", logo: "/images/company/tower-vision.webp" },
+      { name: "DU Digital Global", logo: "/images/company/du-digital-global.webp" },
     ].map((l) => ({ ...l, status: "verified" as Status })) as { name: string; logo?: string; status: Status }[],
     /** Genuine, approved quotes only. e.g. { quote: "…", author: "Name", role: "Title, Company", status: "verified" } */
     testimonials: [] as { quote: string; author: string; role: string; status: Status }[],

@@ -40,7 +40,7 @@ export function CapabilitiesSection({ standalone = false }: { standalone?: boole
           <header className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-10" data-reveal>
             <div>
               <p className="eyebrow flex items-center gap-3 text-gold-pale">
-                <span className="tabular-nums">04</span>
+                <span className="tabular-nums">07</span>
                 <span aria-hidden className="h-px w-10 bg-gold-pale/50" />
                 {c.heading.eyebrow}
               </p>

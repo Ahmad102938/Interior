@@ -15,10 +15,10 @@ export default function HomePage() {
       <HeritageSection />
       <VerticalsSection />
       <ProjectsSection />
-      <CapabilitiesSection />
+      <ClientsSection />
       <ExecutionSection />
       <QualitySection />
-      <ClientsSection />
+      <CapabilitiesSection />
       <ContactSection />
     </>
   );

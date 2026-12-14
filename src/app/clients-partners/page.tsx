@@ -17,7 +17,7 @@ export default function ClientsPage() {
         {...page.hero}
         crumbs={crumbsFor("clients")}
       />
-      <ClientsSection />
+      <ClientsSection index="07" />
       <CtaBanner />
     </>
   );

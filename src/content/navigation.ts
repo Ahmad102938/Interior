@@ -4,28 +4,25 @@ import { verticals, serviceHref } from "./verticals";
 export type NavItem = {
   label: string;
   href: string;
-  /** Shown in the condensed desktop bar (1024–1279px). Others move into the menu. */
-  primary?: boolean;
   children?: { label: string; href: string; vertical: VerticalKey }[];
 };
 
 /** Order follows the client's recommended menu; Industries, Capabilities and Quality follow it. */
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about", primary: true },
+  { label: "About Us", href: "/about" },
   {
     label: "Our Services",
     href: "/services",
-    primary: true,
     children: verticals.map((v) => ({ label: v.title, href: serviceHref(v), vertical: v.key })),
   },
-  { label: "Projects", href: "/projects", primary: true },
-  { label: "Our Clients", href: "/clients-partners", primary: true },
+  { label: "Projects", href: "/projects" },
+  { label: "Our Clients", href: "/clients-partners" },
   { label: "Industries", href: "/industries" },
   { label: "Capabilities", href: "/capabilities" },
   { label: "Quality & Safety", href: "/quality-safety-compliance" },
   { label: "Careers", href: "/careers" },
-  { label: "Contact Us", href: "/contact", primary: true },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 export const isActivePath = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
