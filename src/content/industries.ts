@@ -47,7 +47,7 @@ export const industries: Industry[] = [
     brandAccent: "telecom",
     relatedVerticals: ["telecom"],
     projectCategories: ["telecom"],
-    image: { src: "/images/projects/telecom2.jpg", alt: "Lattice telecom tower — illustrative visualisation", position: "72% 35%", caption: "Illustrative visualisation" },
+    image: { src: "/images/projects/Telecom.png", alt: "Lattice telecom towers with antenna platforms at sunset — illustrative visualisation", position: "30% 40%", caption: "Illustrative visualisation" },
     publicationStatus: "provisional",
   },
   {
@@ -66,7 +66,7 @@ export const industries: Industry[] = [
     brandAccent: "solar",
     relatedVerticals: ["solar"],
     projectCategories: ["solar"],
-    image: { src: "/images/projects/solarimg.webp", alt: "Rows of ground-mounted solar arrays — illustrative visualisation", position: "50% 60%", caption: "Illustrative visualisation" },
+    image: { src: "/images/projects/solarImg.png", alt: "Site team installing a module on a ground-mounted solar array — illustrative visualisation", position: "50% 35%", caption: "Illustrative visualisation" },
     publicationStatus: "provisional",
   },
   {
@@ -85,7 +85,7 @@ export const industries: Industry[] = [
     brandAccent: "telecom",
     relatedVerticals: ["telecom", "solar"],
     projectCategories: ["telecom", "solar"],
-    image: { src: "/images/projects/test1.jpg", alt: "Electrical testing instruments used during installation and commissioning", position: "50% 50%" },
+    image: { src: "/images/projects/test2.png", alt: "Materials testing lab with a universal testing machine, concrete cores and engineers at work", position: "45% 50%" },
     publicationStatus: "provisional",
   },
   {
@@ -104,7 +104,7 @@ export const industries: Industry[] = [
     brandAccent: "civil",
     relatedVerticals: ["civil"],
     projectCategories: ["industrial"],
-    image: { src: "/images/projects/logi.jpeg", alt: "Steel-framed industrial shed on RCC pedestals — illustrative visualisation", position: "58% 78%", caption: "Illustrative visualisation" },
+    image: { src: "/images/projects/logi.png", alt: "Fabrication bay with steel I-beams being welded under an overhead crane — illustrative visualisation", position: "62% 50%", caption: "Illustrative visualisation" },
     publicationStatus: "provisional",
   },
   {
@@ -123,7 +123,7 @@ export const industries: Industry[] = [
     brandAccent: "civil",
     relatedVerticals: ["civil"],
     projectCategories: ["industrial", "renovation"],
-    image: { src: "/images/projects/indmn.jpeg", alt: "Structural frame under construction with tower crane — illustrative visualisation", position: "42% 55%", caption: "Illustrative visualisation" },
+    image: { src: "/images/projects/indm.png", alt: "Engineers reviewing drawings on a structural frame site with a tower crane — illustrative visualisation", position: "60% 55%", caption: "Illustrative visualisation" },
     publicationStatus: "provisional",
   },
   {
@@ -161,7 +161,7 @@ export const industries: Industry[] = [
     brandAccent: "interiors",
     relatedVerticals: ["interiors"],
     projectCategories: ["interiors"],
-    image: { src: "/images/projects/cmrt.jpeg", alt: "Open commercial floor with glazed meeting room — illustrative visualisation", position: "55% 50%", caption: "Illustrative visualisation" },
+    image: { src: "/images/projects/cmrtt.png", alt: "Precast concrete frame of a commercial building under construction, with tower cranes and a site team reviewing drawings — illustrative visualisation", position: "62% 55%", caption: "Illustrative visualisation" },
     publicationStatus: "provisional",
   },
   {

@@ -23,7 +23,7 @@ export function EquipmentSection() {
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((e) => (
           <li key={e.title} className="border border-line bg-ivory-soft">
-            <MediaSlot src={e.image} slot={`${e.title} photograph`} alt={e.title} className="aspect-[4/3]" />
+            <MediaSlot src={e.image} slot={`${e.title} photograph`} alt={e.title} position={e.position} className="aspect-[4/3]" />
             <div className="p-5">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-semibold text-navy">{e.title}</h4>

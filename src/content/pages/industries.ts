@@ -21,9 +21,9 @@ export const industriesPage = {
     secondary: { label: "View projects", href: "/projects" } satisfies Cta,
     /** Three-image composition on large screens. */
     images: {
-      main: image({ src: "/images/projects/telecom2.jpg", alt: "Telecom tower with antenna platforms", position: "60% 50%" }),
-      plan: image({ src: "/images/projects/solarimg.webp", alt: "Ground-mounted solar arrays", position: "55% 45%" }),
-      interior: image({ src: "/images/projects/constr.jpg", alt: "Civil construction in progress", position: "40% 60%" }),
+      main: image({ src: "/images/projects/Telecom.png", alt: "Telecom towers with antenna platforms at sunset", position: "30% 45%" }),
+      plan: image({ src: "/images/projects/solarImg.png", alt: "Site team installing a solar module", position: "50% 35%" }),
+      interior: image({ src: "/images/projects/constru.png", alt: "Site crew fixing reinforcement on a scaffolded structure at sunset", position: "50% 40%" }),
     },
   },
 

@@ -25,7 +25,7 @@ export const telecomProjects: Project[] = [
     projectStatus: "completed",
     summary: "Fibre optic cable laying, trenching and duct works.",
     scope: ["Fibre optic cable laying", "Trenching and duct works"],
-    featuredImage: { src: "/images/projects/telecom2.jpg", alt: "Lattice telecom tower", position: "57% 34%" },
+    featuredImage: { src: "/images/projects/Telecom.png", alt: "Lattice telecom towers at sunset", position: "30% 40%" },
     publicationStatus: "published",
   },
 ];

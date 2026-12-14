@@ -10,7 +10,7 @@ export const solar: ServiceConfig = {
     "Solar installation and commissioning services — mounting structures, PV modules, electrical integration and the civil works that support them, delivered safely and on schedule.",
   metaDescription:
     "Solar EPC execution support from ADIDEV: solar infrastructure development, structure and PV module installation, solar electrical infrastructure, equipment integration, installation & commissioning, civil works and maintenance.",
-  heroImage: { src: "/images/projects/solarimg.webp", alt: "Rows of ground-mounted solar arrays on a graded site — illustrative visualisation", position: "50% 62%", caption: "Illustrative visualisation" },
+  heroImage: { src: "/images/projects/solarImg.png", alt: "Site team installing a module on a ground-mounted solar array — illustrative visualisation", position: "50% 35%", caption: "Illustrative visualisation" },
   overview: {
     title: ["Clean energy needs", "careful installation."],
     body: [

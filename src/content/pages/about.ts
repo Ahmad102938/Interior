@@ -147,8 +147,8 @@ export const aboutPage = {
     /** Photo on each vertical tile (shown in full colour under a dark scrim). */
     images: imageMap<VerticalKey>({
       telecom: { src: "/images/projects/telecom1.webp", alt: "Telecom towers with microwave dishes", position: "50% 40%" },
-      solar: { src: "/images/projects/solarimg.webp", alt: "Site team installing solar modules", position: "50% 40%" },
-      civil: { src: "/images/projects/sur1.png", alt: "Engineers surveying a building construction site", position: "50% 60%" },
+      solar: { src: "/images/projects/solarImg.png", alt: "Site team installing solar modules", position: "50% 35%" },
+      civil: { src: "/images/projects/surr1.png", alt: "Survey team setting out with a total station on a high-rise construction site", position: "65% 65%" },
       interiors: { src: "/images/projects/int1.jpeg", alt: "Fitted-out office lounge with breakout seating", position: "50% 55%" },
     }),
     industriesLabel: "Industries we serve",

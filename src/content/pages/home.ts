@@ -41,6 +41,8 @@ export type EquipmentItem = {
   status: Status;
   /** Optional photo, e.g. "/images/equipment/excavator.jpg". */
   image?: string;
+  /** Optional CSS object-position for the photo crop, e.g. "50% 75%". */
+  position?: string;
 };
 
 export const homePage = {
@@ -290,10 +292,10 @@ export const homePage = {
     title: "Resources behind the work.",
     note: "Each resource is labelled as owned, leased, hired or partner-provided.",
     items: [
-      { title: "Construction equipment", copy: "Excavators, lifting equipment, access systems and other machinery, where available.", status: "verified", image: "/images/projects/eqp1.jpeg" },
-      { title: "Installation tools", copy: "Trade-specific tools and equipment for site installation and fit-out works.", status: "verified", image: "/images/projects/tool1.webp" },
-      { title: "Testing instruments", copy: "Electrical and other testing instruments relevant to the approved work scope.", status: "verified", image: "/images/projects/test1.jpg" },
-      { title: "Survey resources", copy: "Survey and measurement equipment for site assessment and setting out.", status: "verified", image: "/images/projects/sur1.png" },
+      { title: "Construction equipment", copy: "Excavators, lifting equipment, access systems and other machinery, where available.", status: "verified", image: "/images/projects/eqpp1.png", position: "50% 55%" },
+      { title: "Installation tools", copy: "Trade-specific tools and equipment for site installation and fit-out works.", status: "verified", image: "/images/projects/tool.png", position: "50% 60%" },
+      { title: "Testing instruments", copy: "Electrical and other testing instruments relevant to the approved work scope.", status: "verified", image: "/images/projects/test2.png", position: "45% 50%" },
+      { title: "Survey resources", copy: "Survey and measurement equipment for site assessment and setting out.", status: "verified", image: "/images/projects/surr1.png", position: "50% 75%" },
     ] as EquipmentItem[],
   },
 };

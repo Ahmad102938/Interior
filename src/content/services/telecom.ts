@@ -10,7 +10,7 @@ export const telecom: ServiceConfig = {
     "End-to-end telecom infrastructure services — network planning, fibre laying, site civil works, equipment installation, commissioning and ongoing site maintenance for operators and tower companies.",
   metaDescription:
     "Telecom infrastructure services from ADIDEV: network design and planning, fibre optic cable laying, TSP partner services, IBS works, equipment installation and commissioning (I&C), site civil works, and operations & maintenance across India.",
-  heroImage: { src: "/images/projects/telecom2.jpg", alt: "Lattice telecom tower with antenna platforms — illustrative visualisation", position: "61% 30%", caption: "Illustrative visualisation" },
+  heroImage: { src: "/images/projects/Telecom.png", alt: "Lattice telecom towers with antenna platforms at sunset — illustrative visualisation", position: "30% 35%", caption: "Illustrative visualisation" },
   overview: {
     title: ["Where Adidev began —", "and still leads."],
     body: [
