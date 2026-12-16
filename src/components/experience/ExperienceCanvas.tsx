@@ -1,14 +1,14 @@
 "use client";
 
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
-import { ToneMappingMode } from "postprocessing";
-import { ACESFilmicToneMapping, SRGBColorSpace } from "three";
-import { qualitySettings, type Layout, type Quality } from "@/config/experience";
+import { NeutralToneMapping, SRGBColorSpace } from "three";
+import { degradeSettings, qualitySettings, type Layout, type Quality } from "@/config/experience";
 import type { ProgressController } from "@/lib/animation/scroll";
 import { ExperienceScene } from "./ExperienceScene";
+import { Effects } from "./Effects";
+import { SceneQualityContext, type SceneQuality } from "./quality";
 
 type Props = {
   progress: React.RefObject<ProgressController>;
@@ -26,17 +26,28 @@ type Props = {
  * (reconciling the whole scene in one frame caused a visible hitch).
  */
 export default memo(function ExperienceCanvas({ progress, quality, layout, active, onReady, onContextLost }: Props) {
-  const [dpr, setDpr] = useState(qualitySettings[quality].dpr[1]);
+  // Dev: ?decline=0..3 starts at a forced step-down level (headless browsers rarely decline on their own).
+  const [declineLevel, setDeclineLevel] = useState<SceneQuality["declineLevel"]>(() => {
+    const forced = Number(new URLSearchParams(window.location.search).get("decline"));
+    return (Number.isInteger(forced) ? Math.min(3, Math.max(0, forced)) : 0) as SceneQuality["declineLevel"];
+  });
+  const base = qualitySettings[quality];
+  const sceneQuality = useMemo<SceneQuality>(
+    () => ({ quality, settings: degradeSettings(base, declineLevel), declineLevel }),
+    [quality, base, declineLevel],
+  );
+  const dpr = declineLevel >= 1 ? base.dpr[0] : base.dpr[1];
 
   return (
     <Canvas
-      shadows="percentage"
+      shadows="soft"
       dpr={dpr}
       frameloop={active ? "always" : "never"}
       camera={{ fov: 38, near: 0.5, far: 1200, position: [-24, 105, 14] }}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: false }}
       onCreated={({ gl }) => {
-        gl.toneMapping = ACESFilmicToneMapping;
+        gl.toneMapping = NeutralToneMapping;
+        gl.localClippingEnabled = true;
         gl.outputColorSpace = SRGBColorSpace;
         gl.domElement.addEventListener(
           "webglcontextlost",
@@ -49,18 +60,20 @@ export default memo(function ExperienceCanvas({ progress, quality, layout, activ
       }}
       aria-hidden
     >
+      {/* Step down one level per sustained decline: DPR → AO off → smaller shadows. */}
       <PerformanceMonitor
-        onDecline={() => setDpr(qualitySettings[quality].dpr[0])}
+        onDecline={() =>
+          setDeclineLevel((l) => {
+            const next = Math.min(3, l + 1) as SceneQuality["declineLevel"];
+            if (next !== l) console.info("[hero] decline", next);
+            return next;
+          })
+        }
       />
+      <SceneQualityContext.Provider value={sceneQuality}>
       <ExperienceScene progress={progress} quality={quality} layout={layout} onReady={onReady} />
-      {/* Bloom gives the interior and soffit lighting its glow; phones skip it. */}
-      {quality !== "low" && (
-        <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.25} intensity={0.75} radius={0.72} />
-          <Vignette offset={0.32} darkness={0.5} />
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        </EffectComposer>
-      )}
+      <Effects />
+      </SceneQualityContext.Provider>
     </Canvas>
   );
 });

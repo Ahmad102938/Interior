@@ -33,6 +33,7 @@ export type AtmosphereSample = {
   fogNear: number;
   fogFar: number;
   exposure: number;
+  envIntensity: number;
 };
 
 const palette = atmospheres.map((a) => ({
@@ -57,6 +58,7 @@ export function createAtmosphereSample(): AtmosphereSample {
     fogNear: a.fog[0],
     fogFar: a.fog[1],
     exposure: a.exposure,
+    envIntensity: a.envIntensity,
   };
 }
 
@@ -79,5 +81,6 @@ export function sampleAtmosphere(p: number, out: AtmosphereSample) {
   out.fogNear = a.fog[0] + (b.fog[0] - a.fog[0]) * t;
   out.fogFar = a.fog[1] + (b.fog[1] - a.fog[1]) * t;
   out.exposure = a.exposure + (b.exposure - a.exposure) * t;
+  out.envIntensity = a.envIntensity + (b.envIntensity - a.envIntensity) * t;
   return out;
 }

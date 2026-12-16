@@ -70,21 +70,24 @@ class CanvasBoundary extends Component<{ onError: () => void; children: React.Re
 }
 
 /** Model callouts; memoised so chapter changes don't re-mount their refs. */
-const CalloutLayer = memo(function CalloutLayer({ ctrl }: { ctrl: React.RefObject<ProgressController> }) {
+const CalloutLayer = memo(function CalloutLayer({ ctrl, compact }: { ctrl: React.RefObject<ProgressController>; compact: boolean }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      {siteTags.map((t, i) => (
-        <Callout
-          key={t.label}
-          label={t.label}
-          detail={t.detail}
-          side={t.side}
-          reach={t.reach}
-          elRef={(el) => {
-            ctrl.current.tags[i] = el;
-          }}
-        />
-      ))}
+      {siteTags.map((t, i) =>
+        compact && t.portrait === false ? null : (
+          <Callout
+            key={t.label}
+            label={t.label}
+            detail={t.detail}
+            side={compact ? (t.phoneSide ?? t.side) : t.side}
+            reach={t.reach}
+            compact={compact}
+            elRef={(el) => {
+              ctrl.current.tags[i] = el;
+            }}
+          />
+        ),
+      )}
     </div>
   );
 });
@@ -250,6 +253,7 @@ export function CinematicExperience() {
   const onCanvasError = useCallback(() => setMode("static"), []);
   const onReady = useCallback(() => {
     ctrl.current.revealed = true;
+    window.__heroReadyAt = performance.now(); // read by the dev shot matrix
     setReady(true);
   }, []);
 
@@ -303,7 +307,7 @@ export function CinematicExperience() {
 
             {/* Readability gradients tinted by the current environment */}
             {/* Plan-stage annotation chips — positioned by the 3D scene each frame */}
-            {mode === "cinematic" && layout === "landscape" && <CalloutLayer ctrl={ctrl} />}
+            {mode === "cinematic" && <CalloutLayer key={layout} ctrl={ctrl} compact={layout === "portrait"} />}
 
             {/* Landscape: copy on the left */}
             <div

@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -75,6 +76,23 @@ export function Members({
 
 export type BoxItem = { p: V3; s: V3; r?: V3 };
 
+const bevelCache = new Map<string, BufferGeometry>();
+
+/** Bevelled box at its real size (cached): bevels stay round, never stretched. */
+export function bevelBoxSized(w: number, h: number, d: number, radius: number, segments: 1 | 2 = 2) {
+  const r = Math.min(radius, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3);
+  const key = `${w.toFixed(3)}|${h.toFixed(3)}|${d.toFixed(3)}|${r.toFixed(3)}|${segments}`;
+  let g = bevelCache.get(key);
+  if (!g) {
+    g = new RoundedBoxGeometry(w, h, d, segments, Math.max(0.001, r));
+    bevelCache.set(key, g);
+  }
+  return g;
+}
+
+/** Unit bevelled box for uniformly scaled instances (radius in unit space). */
+export const bevelBox = (radius: number, segments: 1 | 2 = 2) => bevelBoxSized(1, 1, 1, radius, segments);
+
 /** Many boxes (or any unit geometry) with individual transforms in one draw call. */
 export function BoxInstances({
   items,
@@ -82,12 +100,65 @@ export function BoxInstances({
   geometry = unitBox,
   castShadow = true,
   receiveShadow = true,
+  bevel,
 }: {
   items: BoxItem[];
   material: Material;
   geometry?: BufferGeometry;
   castShadow?: boolean;
   receiveShadow?: boolean;
+  /** Bevel radius in metres: items are bucketed by size, one bevelled geometry per size. */
+  bevel?: number;
+}) {
+  if (bevel) return <BevelBuckets items={items} material={material} bevel={bevel} castShadow={castShadow} receiveShadow={receiveShadow} />;
+  return <Instances items={items} material={material} geometry={geometry} castShadow={castShadow} receiveShadow={receiveShadow} />;
+}
+
+function BevelBuckets({
+  items,
+  material,
+  bevel,
+  castShadow,
+  receiveShadow,
+}: {
+  items: BoxItem[];
+  material: Material;
+  bevel: number;
+  castShadow: boolean;
+  receiveShadow: boolean;
+}) {
+  const buckets = useMemo(() => {
+    const map = new Map<string, { geo: BufferGeometry; items: BoxItem[] }>();
+    for (const it of items) {
+      const [w, h, d] = it.s.map((v) => Math.round(v * 20) / 20);
+      const key = `${w}|${h}|${d}`;
+      let b = map.get(key);
+      if (!b) map.set(key, (b = { geo: bevelBoxSized(w, h, d, bevel), items: [] }));
+      b.items.push({ ...it, s: [1, 1, 1] });
+    }
+    return [...map.values()];
+  }, [items, bevel]);
+  return (
+    <>
+      {buckets.map((b, i) => (
+        <Instances key={i} items={b.items} material={material} geometry={b.geo} castShadow={castShadow} receiveShadow={receiveShadow} />
+      ))}
+    </>
+  );
+}
+
+function Instances({
+  items,
+  material,
+  geometry,
+  castShadow,
+  receiveShadow,
+}: {
+  items: BoxItem[];
+  material: Material;
+  geometry: BufferGeometry;
+  castShadow: boolean;
+  receiveShadow: boolean;
 }) {
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {

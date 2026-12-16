@@ -1,4 +1,14 @@
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
+import {
+  CanvasTexture,
+  DataTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  RGBAFormat,
+  RepeatWrapping,
+  SRGBColorSpace,
+  type Texture,
+} from "three";
+import { blurHeight, heightToNormal, heightToRoughness, lumaHeight } from "./heightmaps";
 
 /**
  * Small procedural textures generated once on the client. They add the surface
@@ -377,3 +387,149 @@ export function carpet() {
     }
   });
 }
+
+/** Light terrazzo: warm white base with stone chips in three sizes. */
+export function terrazzo(repeat = 1) {
+  return make(`terrazzo:${repeat}`, 512, (ctx, s) => {
+    const r = rng(2718);
+    ctx.fillStyle = "#e6e1d8";
+    ctx.fillRect(0, 0, s, s);
+    const chips = ["#b9b2a6", "#8f877b", "#d3cabb", "#6f6a63", "#c7b8a0"];
+    for (let i = 0; i < 2600; i++) {
+      ctx.globalAlpha = 0.55 + r() * 0.4;
+      ctx.fillStyle = chips[Math.floor(r() * chips.length)];
+      const d = r() < 0.85 ? 1 + r() * 2.5 : 3 + r() * 5;
+      ctx.beginPath();
+      ctx.ellipse(r() * s, r() * s, d, d * (0.6 + r() * 0.4), r() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }, repeat);
+}
+
+/** Walnut: dark warm grain; `fluted` adds 20 vertical half-round flutes per tile. */
+export function walnut(fluted = false, repeat = 1) {
+  return make(`walnut:${fluted}:${repeat}`, 512, (ctx, s) => {
+    const r = rng(fluted ? 64 : 63);
+    ctx.fillStyle = "#6b4630";
+    ctx.fillRect(0, 0, s, s);
+    for (let g = 0; g < 160; g++) {
+      ctx.globalAlpha = 0.07 + r() * 0.06;
+      ctx.strokeStyle = r() > 0.5 ? "#3d2516" : "#8a5d3e";
+      ctx.lineWidth = 0.6 + r() * 1.6;
+      ctx.beginPath();
+      const x = r() * s;
+      ctx.moveTo(x, 0);
+      ctx.bezierCurveTo(x + r() * 10 - 5, s * 0.33, x + r() * 10 - 5, s * 0.66, x + r() * 6 - 3, s);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (fluted) {
+      const n = 20;
+      const w = s / n;
+      for (let i = 0; i < n; i++) {
+        const g = ctx.createLinearGradient(i * w, 0, (i + 1) * w, 0);
+        g.addColorStop(0, "rgba(0,0,0,0.38)");
+        g.addColorStop(0.18, "rgba(255,225,190,0.10)");
+        g.addColorStop(0.5, "rgba(255,225,190,0.16)");
+        g.addColorStop(0.82, "rgba(0,0,0,0.05)");
+        g.addColorStop(1, "rgba(0,0,0,0.38)");
+        ctx.fillStyle = g;
+        ctx.fillRect(i * w, 0, w, s);
+      }
+    }
+  }, repeat);
+}
+
+export type TextureSet = { map: Texture; normalMap: DataTexture; roughnessMap: DataTexture };
+const setCache = new Map<string, TextureSet>();
+
+/** 1×1 placeholder: same texture object is filled with the real map later. */
+function placeholder(rgb: [number, number, number], like: Texture) {
+  const t = new DataTexture(new Uint8ClampedArray([...rgb, 255]), 1, 1, RGBAFormat);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.copy(like.repeat);
+  t.magFilter = LinearFilter;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Replaces a placeholder's pixels in place (same object → no shader recompile). */
+function fill(t: DataTexture, data: Uint8ClampedArray, size: number) {
+  t.dispose(); // GPU storage is immutable in WebGL2 — re-create at the new size
+  t.image = { data, width: size, height: size };
+  t.needsUpdate = true;
+}
+
+/* Detail maps are generated one per idle slot after boot, never blocking a frame. */
+const queue: (() => void)[] = [];
+let pumping = false;
+function pump() {
+  if (pumping) return;
+  pumping = true;
+  const step = (deadline?: IdleDeadline) => {
+    do {
+      queue.shift()?.();
+    } while (queue.length && deadline && deadline.timeRemaining() > 40);
+    if (queue.length) schedule();
+    else pumping = false;
+  };
+  const schedule = () => {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(step, { timeout: 2000 });
+    else setTimeout(() => step(), 120);
+  };
+  schedule();
+}
+
+/**
+ * Colour map + derived normal and roughness maps (linear, not sRGB). The
+ * relief is read from the colour image's luminance at `size`², so joints,
+ * grain, flutes and tie holes become real surface detail under light.
+ * Returns at once with flat placeholders; the real maps arrive in idle time.
+ */
+export function textureSet(
+  key: string,
+  color: Texture,
+  size: 512 | 1024,
+  { strength, roughness: [base, variance], blur = true }: { strength: number; roughness: [number, number]; blur?: boolean },
+): TextureSet {
+  const id = `${key}:${size}`;
+  const hit = setCache.get(id);
+  if (hit) return hit;
+  const r = Math.round(base * 255);
+  const set = {
+    map: color,
+    normalMap: placeholder([128, 128, 255], color),
+    roughnessMap: placeholder([r, r, r], color),
+  };
+  setCache.set(id, set);
+  queue.push(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(color.image as CanvasImageSource, 0, 0, size, size);
+    let height = lumaHeight(ctx.getImageData(0, 0, size, size).data, size);
+    if (blur) height = blurHeight(height, size);
+    fill(set.normalMap, heightToNormal(height, size, strength), size);
+    fill(set.roughnessMap, heightToRoughness(height, size, base, variance), size);
+  });
+  pump();
+  return set;
+}
+
+/** Sets the same tiling on every map of a set. */
+export function repeatSet(set: TextureSet, x: number, y = x) {
+  for (const t of [set.map, set.normalMap, set.roughnessMap]) t.repeat.set(x, y);
+  return set;
+}
+
+export const concreteSet = (size: 512 | 1024) => textureSet("concrete-panels", concretePanels(), size, { strength: 2.5, roughness: [0.86, 0.12] });
+export const terrazzoSet = (size: 512 | 1024) => textureSet("terrazzo", terrazzo(), size, { strength: 1.2, roughness: [0.22, 0.12] });
+export const timberSet = (size: 512 | 1024, fluted = false) =>
+  textureSet(`walnut:${fluted}`, walnut(fluted), size, { strength: fluted ? 6 : 1.5, roughness: [0.5, 0.15] });
+export const corrugatedSet = (size: 512 | 1024) => textureSet("corrugated", corrugated("#a3a9ae", 1), size, { strength: 5, roughness: [0.42, 0.1], blur: false });
+export const pavingSet = (size: 512 | 1024) => textureSet("paving", paving(), size, { strength: 3, roughness: [0.72, 0.15] });
+export const pvSet = (size: 512 | 1024) => textureSet("pv", pvModules(), size, { strength: 1.2, roughness: [0.16, 0.05], blur: false });

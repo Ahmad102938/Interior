@@ -21,7 +21,7 @@ import { STORY_PANELS, stageTimeline as T } from "@/config/experience";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
 import { getMaterials } from "../models/materials";
 import { carpet, corrugated } from "../models/textures";
-import { BoxInstances, Members, unitCylinder, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
+import { BoxInstances, Members, latticeSegments, unitCylinder, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
 import { ramp } from "./stage";
 import { Silhouette } from "./Worker";
 
@@ -142,8 +142,9 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
     duct.repeat.set(30, 1);
     return {
       carpet: new MeshStandardMaterial({ map: floor, roughness: 0.95 }),
-      soffit: new MeshStandardMaterial({ color: "#26292d", roughness: 0.9 }),
-      duct: new MeshStandardMaterial({ map: duct, metalness: 0.75, roughness: 0.35 }),
+      // Exposed services painted matte navy — engineering on show.
+      soffit: new MeshStandardMaterial({ color: "#16202e", roughness: 0.9 }),
+      duct: new MeshStandardMaterial({ map: duct, color: "#5b6c86", metalness: 0.55, roughness: 0.45 }),
       ring: new MeshStandardMaterial({ color: "#fff7ea", emissive: new Color("#ffe6c2"), emissiveIntensity: 0 }),
       downlight: new MeshStandardMaterial({ color: "#fff7ea", emissive: new Color("#ffe9cc"), emissiveIntensity: 0 }),
       black: new MeshStandardMaterial({ color: "#1b1c1e", roughness: 0.55, metalness: 0.2 }),
@@ -270,12 +271,36 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
     const rug: BoxItem[] = [{ p: [-15, Y0 + 0.012, 6.6], s: [5.2, 0.01, 5] }];
 
     // Feature wall: oak slats over maroon, left wall
+    // Lobby piece: lit scale model of the campus (building, rooftop PV, tower, solar rows) in a glass case.
+    // Off the camera path (which runs x 14–19), to the right of the hold shot at ~9 m.
+    const [mx, mz] = [9.9, -4.5];
+    const mb = Y0 + 0.96; // top of the model board
+    const campus = {
+      plinth: [{ p: [mx, Y0 + 0.45, mz], s: [2.6, 0.9, 1.8] }] as BoxItem[],
+      trim: [{ p: [mx, Y0 + 0.9, mz], s: [2.64, 0.035, 1.84] }] as BoxItem[],
+      board: [{ p: [mx, mb - 0.03, mz], s: [2.4, 0.06, 1.6] }] as BoxItem[],
+      masses: [
+        { p: [mx - 0.25, mb + 0.45, mz - 0.15], s: [1.1, 0.9, 0.7] },
+        { p: [mx - 0.95, mb + 0.32, mz + 0.05], s: [0.4, 0.64, 0.8] },
+      ] as BoxItem[],
+      // Floor bands wrap all four faces (spandrels at 1:30)
+      bands: [0, 1, 2, 3, 4, 5].map<BoxItem>((i) => ({ p: [mx - 0.25, mb + 0.12 + i * 0.13, mz - 0.15], s: [1.115, 0.028, 0.715] })),
+      pv: [
+        { p: [mx - 0.25, mb + 0.915, mz - 0.15], s: [0.9, 0.012, 0.5] },
+        ...[0, 1, 2, 3].map<BoxItem>((i) => ({ p: [mx + 0.75, mb + 0.03, mz - 0.55 + i * 0.3], s: [0.55, 0.012, 0.16], r: [0.35, 0, 0] })),
+      ] as BoxItem[],
+      tower: latticeSegments({ height: 1.15, baseHalf: 0.07, topHalf: 0.02, panels: 6, origin: [mx + 0.85, mb, mz + 0.5] }),
+      glass: [{ p: [mx, mb + 0.62, mz], s: [2.44, 1.24, 1.64] }] as BoxItem[],
+    };
+
     const slats: BoxItem[] = [];
     for (let z = -6; z <= 4; z += 0.22) slats.push({ p: [X0 + 0.06, (Y0 + YC) / 2, z], s: [0.06, YC - Y0, 0.08] });
 
     return {
       walls, cols, ducts, hangers, trays, rings, wires, downlights, glass, mullions, tops, legs, spines, fronts, troughs, soil, screens, seats, backs, chairBases, plants,
-      roomGlass, roomTables, roomChairs, island, shelving, sofa, coffee, rug, slats,
+      roomGlass, roomTables, roomChairs, island, shelving, sofa, coffee, rug, slats, campus,
+      // Navy back wall with brass inlays every 3 m
+      inlays: Array.from({ length: Math.floor((X1 - X0) / 3) }, (_, i): BoxItem => ({ p: [X0 + 1.5 + i * 3, (Y0 + YC) / 2, Z0 + 0.02], s: [0.05, YC - Y0 - 0.4, 0.03] })),
     };
   });
 
@@ -301,18 +326,20 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
   return (
     <group ref={root} visible={false}>
       {/* Floor, soffit, enclosure */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(X0 + X1) / 2, Y0 + 0.01, (Z0 + Z1) / 2]} material={M.carpet} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(X0 + X1) / 2, Y0 + 0.01, (Z0 + Z1) / 2]} material={lib.terrazzo} receiveShadow>
         <planeGeometry args={[X1 - X0, Z1 - Z0]} />
       </mesh>
       <mesh position={[(X0 + X1) / 2, YC + 0.1, (Z0 + Z1) / 2]} material={M.soffit}>
         <boxGeometry args={[X1 - X0, 0.2, Z1 - Z0]} />
       </mesh>
-      <BoxInstances items={kit.walls} material={M.plaster} castShadow={false} />
+      <BoxInstances items={kit.walls.slice(0, 1)} material={M.plaster} castShadow={false} />
+      <BoxInstances items={kit.walls.slice(1)} material={lib.navySpandrel} castShadow={false} />
+      <BoxInstances items={kit.inlays} material={lib.brass} castShadow={false} />
       <BoxInstances items={kit.cols} material={M.plaster} castShadow={false} />
       <mesh position={[X0 + 0.02, (Y0 + YC) / 2, -1]} material={lib.maroonAccent}>
         <boxGeometry args={[0.02, YC - Y0, 10.4]} />
       </mesh>
-      <BoxInstances items={kit.slats} material={lib.oak} castShadow={false} />
+      <BoxInstances items={kit.slats} material={lib.walnut} castShadow={false} />
 
       {/* Exposed services */}
       <BoxInstances items={kit.ducts} material={M.duct} geometry={ductGeo} castShadow={false} receiveShadow={false} />
@@ -350,6 +377,16 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
       <BoxInstances items={kit.rug} material={lib.maroonFabric} castShadow={false} />
       <BoxInstances items={kit.sofa} material={M.sofa} castShadow={false} />
       <BoxInstances items={kit.coffee} material={lib.stone} castShadow={false} />
+
+      {/* Campus scale model */}
+      <BoxInstances items={kit.campus.plinth} material={lib.stone} bevel={0.04} castShadow={false} />
+      <BoxInstances items={kit.campus.trim} material={lib.brass} castShadow={false} />
+      <BoxInstances items={kit.campus.board} material={lib.modelBoard} castShadow={false} />
+      <BoxInstances items={kit.campus.masses} material={lib.modelBoard} bevel={0.015} castShadow={false} />
+      <BoxInstances items={kit.campus.bands} material={lib.navySpandrel} castShadow={false} />
+      <BoxInstances items={kit.campus.pv} material={lib.pv} castShadow={false} />
+      <Members segments={[...kit.campus.tower.legs, ...kit.campus.tower.horizontals, ...kit.campus.tower.diagonals]} thickness={0.008} material={lib.galvanised} castShadow={false} />
+      <BoxInstances items={kit.campus.glass} material={M.glass} castShadow={false} receiveShadow={false} />
 
       {people.map((h, i) => (
         <group key={i} position={h.p} rotation={[0, h.r, 0]}>

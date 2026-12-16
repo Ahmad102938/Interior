@@ -7,7 +7,7 @@ import { STORY_PANELS, stageTimeline as T } from "@/config/experience";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
 import { getMaterials } from "../models/materials";
 import { blocks } from "../models/textures";
-import { BoxInstances, Members, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
+import { BoxInstances, Members, bevelBoxSized, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
 import { plot } from "./building";
 import { window01 } from "./stage";
 import { Worker } from "./Worker";
@@ -17,17 +17,22 @@ wheelGeo.rotateX(Math.PI / 2);
 const drumGeo = new CylinderGeometry(1.25, 0.8, 4.4, 20);
 drumGeo.rotateZ(Math.PI / 2);
 
-/** Walking routes for site crew: from → to (ping-pong). */
+/**
+ * Walking routes for site crew: from → to (ping-pong). Every route keeps
+ * ≥ 0.5 m clear of the building, plant (mixer, tipper, excavator swing),
+ * laydown (pipes, rebar, pallets, stacks), cabins, scaffold and hoarding —
+ * re-check clearances if you move any of those.
+ */
 const walkers: { a: V3; b: V3; speed: number }[] = [
   { a: [-14, 0, 18], b: [-2, 0, 18], speed: 0.09 },
-  { a: [12, 0, 16], b: [12, 0, 26], speed: 0.07 },
-  { a: [-26, 0, -6], b: [-26, 0, 8], speed: 0.06 },
-  { a: [22, 0, -4], b: [30, 0, 6], speed: 0.08 },
+  { a: [8, 0, 16.5], b: [8, 0, 27], speed: 0.07 }, // west of the mixer truck
+  { a: [-24.5, 0, -3.5], b: [-24.5, 0, 9], speed: 0.06 }, // between pipe rack and pallets
+  { a: [23, 0, -4], b: [30, 0, 6], speed: 0.08 },
   { a: [-8, 0, 24], b: [4, 0, 27], speed: 0.05 },
-  { a: [26, 0, 18], b: [18, 0, 12], speed: 0.07 },
+  { a: [26, 0, 18], b: [18, 0, 12.8], speed: 0.07 }, // stops short of the right pier
 ];
 const standing: { p: V3; f: number }[] = [
-  { p: [-22.5, 0, 16.5], f: 0.4 },
+  { p: [-19.5, 0, 16.2], f: -1.9 }, // banksman watching the excavator
   { p: [16.5, 0, 19.5], f: -1.2 },
   { p: [-28, 0, -12], f: 2.2 },
   { p: [27, 0, 12.5], f: 2.8 },
@@ -133,11 +138,11 @@ export function ConstructionSite({ progress }: { progress: React.RefObject<Progr
         <BoxInstances items={kit.hoard} material={M.hoarding} />
         <BoxInstances items={kit.stripes} material={M.stripe} castShadow={false} />
         {/* Site cabins */}
-        <BoxInstances items={kit.cabins} material={M.cabin} />
+        <BoxInstances items={kit.cabins} material={M.cabin} bevel={0.12} />
         <BoxInstances items={kit.cabinWindows} material={M.window} castShadow={false} />
         {/* Laydown */}
-        <BoxInstances items={kit.stacks} material={M.plywood} />
-        <BoxInstances items={kit.pallets} material={M.blocks} />
+        <BoxInstances items={kit.stacks} material={M.plywood} bevel={0.04} />
+        <BoxInstances items={kit.pallets} material={M.blocks} bevel={0.06} />
         <Members segments={kit.rebar} thickness={0.06} material={lib.rebar} round />
         <Members segments={kit.pipes} thickness={0.3} material={lib.galvanised} round />
         {/* Floodlights */}
@@ -147,13 +152,13 @@ export function ConstructionSite({ progress }: { progress: React.RefObject<Progr
         {/* Concrete mixer truck */}
         <group position={[15, 0, 22]} rotation={[0, Math.PI, 0]}>
           <mesh position={[0, 1.15, 0]} material={lib.steelDark} castShadow>
-            <boxGeometry args={[8, 0.5, 2.3]} />
+            <primitive object={bevelBoxSized(8, 0.5, 2.3, 0.11)} attach="geometry" />
           </mesh>
           <mesh position={[3.4, 2.1, 0]} material={M.cabin} castShadow>
-            <boxGeometry args={[1.9, 2.1, 2.3]} />
+            <primitive object={bevelBoxSized(1.9, 2.1, 2.3, 0.3)} attach="geometry" />
           </mesh>
           <mesh position={[4.36, 2.4, 0]} material={M.window}>
-            <boxGeometry args={[0.04, 0.9, 2]} />
+            <primitive object={bevelBoxSized(0.04, 0.9, 2, 0.009)} attach="geometry" />
           </mesh>
           <group ref={drum} position={[-0.8, 2.75, 0]} rotation={[0, 0, -0.18]}>
             <mesh geometry={drumGeo} material={lib.craneYellow} castShadow />
@@ -163,45 +168,45 @@ export function ConstructionSite({ progress }: { progress: React.RefObject<Progr
           )))}
         </group>
 
-        {/* Excavator */}
-        <group position={[-23, 0, 13]}>
+        {/* Excavator — on open ground south-west of the left pier, digging away from the building */}
+        <group position={[-24.5, 0, 17]} rotation={[0, Math.PI, 0]}>
           <mesh position={[0, 0.45, -1]} material={M.rubber} castShadow>
-            <boxGeometry args={[4.4, 0.9, 0.8]} />
+            <primitive object={bevelBoxSized(4.4, 0.9, 0.8, 0.176)} attach="geometry" />
           </mesh>
           <mesh position={[0, 0.45, 1]} material={M.rubber} castShadow>
-            <boxGeometry args={[4.4, 0.9, 0.8]} />
+            <primitive object={bevelBoxSized(4.4, 0.9, 0.8, 0.176)} attach="geometry" />
           </mesh>
           <group ref={exBody} position={[0, 1.1, 0]}>
             <mesh position={[-0.3, 0.8, 0]} material={lib.craneYellow} castShadow>
-              <boxGeometry args={[3.2, 1.5, 2.4]} />
+              <primitive object={bevelBoxSized(3.2, 1.5, 2.4, 0.3)} attach="geometry" />
             </mesh>
             <mesh position={[0.9, 1.4, 0.7]} material={M.window}>
-              <boxGeometry args={[1, 1.4, 0.9]} />
+              <primitive object={bevelBoxSized(1, 1.4, 0.9, 0.198)} attach="geometry" />
             </mesh>
             <group ref={exBoom} position={[1.2, 1.3, -0.3]}>
               <mesh position={[2.3, 0.9, 0]} rotation={[0, 0, 0.45]} material={lib.craneYellow} castShadow>
-                <boxGeometry args={[4.8, 0.5, 0.5]} />
+                <primitive object={bevelBoxSized(4.8, 0.5, 0.5, 0.11)} attach="geometry" />
               </mesh>
               <mesh position={[4.9, 0.6, 0]} rotation={[0, 0, -0.9]} material={lib.craneYellow} castShadow>
-                <boxGeometry args={[3, 0.4, 0.4]} />
+                <primitive object={bevelBoxSized(3, 0.4, 0.4, 0.088)} attach="geometry" />
               </mesh>
               <mesh position={[5.7, -0.6, 0]} material={lib.steelDark} castShadow>
-                <boxGeometry args={[0.9, 0.8, 1]} />
+                <primitive object={bevelBoxSized(0.9, 0.8, 1, 0.176)} attach="geometry" />
               </mesh>
             </group>
           </group>
         </group>
 
         {/* Tipper truck */}
-        <group position={[25, 0, -14]} rotation={[0, 0.4, 0]}>
+        <group position={[26.5, 0, -15.5]} rotation={[0, 0.4, 0]}>
           <mesh position={[0, 1.1, 0]} material={lib.steelDark} castShadow>
-            <boxGeometry args={[7, 0.5, 2.3]} />
+            <primitive object={bevelBoxSized(7, 0.5, 2.3, 0.11)} attach="geometry" />
           </mesh>
           <mesh position={[2.8, 2, 0]} material={M.cabin} castShadow>
-            <boxGeometry args={[1.6, 1.9, 2.3]} />
+            <primitive object={bevelBoxSized(1.6, 1.9, 2.3, 0.3)} attach="geometry" />
           </mesh>
           <mesh position={[-0.9, 2.1, 0]} rotation={[0, 0, 0.12]} material={lib.craneYellow} castShadow>
-            <boxGeometry args={[4.6, 1.5, 2.4]} />
+            <primitive object={bevelBoxSized(4.6, 1.5, 2.4, 0.3)} attach="geometry" />
           </mesh>
           {[-2.4, -1.2, 2.6].flatMap((x) => [-1.15, 1.15].map((z) => (
             <mesh key={`${x}${z}`} geometry={wheelGeo} material={M.rubber} position={[x, 0.55, z]} />

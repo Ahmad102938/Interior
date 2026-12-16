@@ -1,6 +1,10 @@
 import { cn } from "@/lib/utils";
 
-const RISE = 26; // px — diagonal part of the leader
+const RISE_FULL = 26; // px — diagonal part of the leader
+const RISE_COMPACT = 16;
+
+/** Approximate label width (px) used by the scene to keep compact labels on screen. */
+export const COMPACT_LABEL_W = 150;
 
 /**
  * Architectural callout pinned to a point on the 3D model: a pulsing gold
@@ -14,22 +18,27 @@ export function Callout({
   label,
   detail,
   side,
-  reach,
+  reach: fullReach,
   elRef,
+  compact = false,
 }: {
   label: string;
   detail: string;
   side: "left" | "right";
   reach: number;
   elRef: (el: HTMLDivElement | null) => void;
+  /** Phone variant: shorter leader, smaller type; the scene nudges the label via `--dx` to stay on screen. */
+  compact?: boolean;
 }) {
+  const RISE = compact ? RISE_COMPACT : RISE_FULL;
+  const reach = compact ? Math.round(fullReach * 0.45) : fullReach;
   const len = RISE * Math.SQRT2 + reach;
   const right = side === "right";
   return (
     <div
       ref={elRef}
       className="absolute top-0 left-0 will-change-transform"
-      style={{ opacity: 0, ["--o" as string]: 0 }}
+      style={{ opacity: 0, ["--o" as string]: 0, ["--dx" as string]: "0px" }}
     >
       {/* Marker */}
       <span aria-hidden className="absolute top-0 left-0 block -translate-1/2">
@@ -41,7 +50,7 @@ export function Callout({
       <svg
         aria-hidden
         className="absolute top-0 overflow-visible"
-        style={{ left: 0, transform: right ? undefined : "scaleX(-1)" }}
+        style={{ left: 0, transform: right ? undefined : "scaleX(-1)", transformOrigin: "0 0" }}
         width={RISE + reach}
         height={RISE}
       >
@@ -61,11 +70,11 @@ export function Callout({
           bottom: RISE + 6,
           [right ? "left" : "right"]: RISE + 4,
           opacity: "clamp(0, calc((var(--o) - 0.45) * 2.2), 1)",
-          transform: "translateY(calc((1 - var(--o)) * 6px))",
+          transform: "translate(var(--dx), calc((1 - var(--o)) * 6px))",
         }}
       >
-        <p className="text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-gold-pale">{label}</p>
-        <p className="mt-0.5 font-display text-[1.0625rem] italic leading-tight text-white">{detail}</p>
+        <p className={cn("font-semibold uppercase text-gold-pale", compact ? "text-[0.5625rem] tracking-[0.18em]" : "text-[0.625rem] tracking-[0.22em]")}>{label}</p>
+        <p className={cn("mt-0.5 font-display italic leading-tight text-white", compact ? "text-[0.875rem]" : "text-[1.0625rem]")}>{detail}</p>
       </div>
     </div>
   );

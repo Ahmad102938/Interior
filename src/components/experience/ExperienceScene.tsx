@@ -6,9 +6,8 @@
  * immutability rules don't model this, so they are disabled for this file only.
  */
 /* eslint-disable react-hooks/immutability */
-import { startTransition, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, startTransition, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
 import {
   BufferGeometry,
   Color,
@@ -25,10 +24,11 @@ import {
   type PerspectiveCamera,
   type Texture,
 } from "three";
-import { POINTER_PARALLAX, STORY_PANELS, qualitySettings, type Layout, type Quality } from "@/config/experience";
+import { POINTER_PARALLAX, STORY_PANELS, type Layout, type Quality } from "@/config/experience";
+import { useSceneQuality } from "./quality";
 import { createAtmosphereSample, sampleAtmosphere, sampleCamera } from "@/lib/animation/camera";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
-import { disposeMaterials } from "./models/materials";
+import { disposeMaterials, getMaterials } from "./models/materials";
 import { BuildingSite } from "./site/BuildingSite";
 import { Landscape } from "./site/Landscape";
 import { Backdrop } from "./site/Backdrop";
@@ -37,8 +37,13 @@ import { ExplodedFloors } from "./site/ExplodedFloors";
 import { ConstructionSite } from "./site/ConstructionSite";
 import { InteriorHall } from "./site/InteriorHall";
 import { VerticalTraces } from "./site/VerticalTraces";
+import { StudioLights } from "./site/StudioLights";
+import { GroundShadows } from "./site/GroundShadows";
 
 const SUN_POS = new Vector3(-40, 70, 50);
+
+const SceneStats = lazy(() => import("./dev/SceneStats"));
+const showStats = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("stats");
 
 // Ground: a dark design canvas that becomes a site, then a finished plaza.
 const CANVAS = new Color("#0c1828");
@@ -134,7 +139,10 @@ export function ExperienceScene({
 }) {
   const { scene, gl, size } = useThree();
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
-  const settings = qualitySettings[quality];
+  const { settings, declineLevel } = useSceneQuality();
+  const [statsOn] = useState(showStats);
+  // Prime the shared material library at this tier's texture size (first call wins).
+  useMemo(() => getMaterials(settings.textureSize), [settings.textureSize]);
 
   // The site is built one group per frame (as a transition), so creating the
   // scene never lands as one long main-thread task. The canvas stays hidden
@@ -176,6 +184,15 @@ export function ExperienceScene({
     };
   }, [scene, grid, gridMat, groundMat]);
 
+  // Shadow map size can drop at runtime (performance step-down): rebuild it.
+  useEffect(() => {
+    const l = sun.current;
+    if (!l) return;
+    l.shadow.mapSize.set(settings.shadowMap, settings.shadowMap);
+    l.shadow.map?.dispose();
+    l.shadow.map = null;
+  }, [settings.shadowMap]);
+
   // Wider lens on tall/narrow viewports so the site stays in frame.
   useEffect(() => {
     const aspect = size.width / size.height;
@@ -207,12 +224,15 @@ export function ExperienceScene({
       fog.far = a.fogFar;
     }
     gl.toneMappingExposure = a.exposure;
+    scene.environmentIntensity = a.envIntensity;
     if (hemi.current) {
       hemi.current.color.copy(a.sky);
       hemi.current.groundColor.copy(a.ground);
       hemi.current.intensity = a.hemiIntensity;
     }
     if (sun.current) {
+      // Shadow frustum stays fixed over the whole site: re-fitting it to the
+      // moving camera made every shadow edge swim (seen as flicker).
       sun.current.color.copy(a.sun);
       sun.current.intensity = a.sunIntensity;
     }
@@ -233,10 +253,10 @@ export function ExperienceScene({
         castShadow
         intensity={1}
         shadow-mapSize={[settings.shadowMap, settings.shadowMap]}
-        shadow-camera-left={-55}
-        shadow-camera-right={55}
-        shadow-camera-top={55}
-        shadow-camera-bottom={-55}
+        shadow-camera-left={-62}
+        shadow-camera-right={62}
+        shadow-camera-top={62}
+        shadow-camera-bottom={-62}
         shadow-camera-near={1}
         shadow-camera-far={220}
         shadow-bias={-0.0004}
@@ -245,12 +265,8 @@ export function ExperienceScene({
       {/* Subtle warm rim — the antique-gold highlight */}
       <directionalLight position={[24, 12, -30]} intensity={0.5} color="#c9a46e" />
 
-      <Environment resolution={settings.envResolution} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color="#dfe6ef" position={[0, 12, 10]} scale={[30, 6, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#c9a46e" position={[-20, 4, -10]} rotation-y={Math.PI / 3} scale={[20, 3, 1]} />
-        <Lightformer form="rect" intensity={0.8} color="#9fb3cc" position={[20, 6, -5]} rotation-y={-Math.PI / 3} scale={[20, 4, 1]} />
-        <Lightformer form="ring" intensity={1.5} color="#ffffff" position={[0, 20, 0]} rotation-x={Math.PI / 2} scale={8} />
-      </Environment>
+      <StudioLights />
+      <GroundShadows progress={progressRef} />
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow material={groundMat}>
         <planeGeometry args={[700, 700]} />
@@ -259,6 +275,11 @@ export function ExperienceScene({
 
       {groups.slice(0, mounted)}
       {mounted === groups.length && <Warmup progress={progressRef} onReady={onReady} />}
+      {statsOn && (
+        <Suspense fallback={null}>
+          <SceneStats progress={progressRef} quality={quality} decline={declineLevel} />
+        </Suspense>
+      )}
     </>
   );
 }

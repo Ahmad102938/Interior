@@ -123,8 +123,10 @@ export const cameraKeysPortrait: { pos: V3; target: V3 }[] = [
   { pos: [56, 62, 64], target: [6, 6, 12] },
   { pos: [14, 58, 92], target: [2, 6, 16] },
   { pos: [66, 78, 122], target: [2, 20, 14] },
-  { pos: [6, 42, 96], target: [0, 8, 18] },
-  { pos: [-58, 40, 86], target: [-6, 6, 20] },
+  // s = 2.5 — construction starts across all verticals: building, solar farm and the tower rising together
+  { pos: [44, 64, 150], target: [34, 8, 0] },
+  // s = 3.0 — BUILD: the building leads, the tower stands at the right of frame
+  { pos: [-58, 40, 86], target: [18, 10, 10] },
   { pos: [13, 10.8, 32], target: [13, 9.6, 2] },
   { pos: [19.2, 10.05, -6.4], target: [2, 9.4, 6] },
   { pos: [12, 9.5, 36], target: [2, 11, 4] },
@@ -142,29 +144,64 @@ export const atmospheres: {
   hemiIntensity: number;
   accent: string;
   exposure: number;
+  /** Strength of the studio environment (reflections + fill). */
+  envIntensity: number;
 }[] = [
   // Blueprint: deep navy design canvas
-  { background: "#0b1626", fog: [140, 360], sun: "#dfe7f2", sunIntensity: 0.6, sky: "#3b5272", ground: "#0d1520", hemiIntensity: 0.35, accent: "#c9a46e", exposure: 0.95 },
+  { background: "#0b1626", fog: [140, 360], sun: "#dfe7f2", sunIntensity: 0.6, sky: "#3b5272", ground: "#0d1520", hemiIntensity: 0.35, accent: "#c9a46e", exposure: 0.95, envIntensity: 0.5 },
   // Design: navy, model glowing gold
-  { background: "#0e1c30", fog: [140, 360], sun: "#dfe7f2", sunIntensity: 0.9, sky: "#4a6283", ground: "#111a26", hemiIntensity: 0.45, accent: "#c9a46e", exposure: 1.0 },
+  { background: "#0e1c30", fog: [140, 360], sun: "#dfe7f2", sunIntensity: 0.9, sky: "#4a6283", ground: "#111a26", hemiIntensity: 0.45, accent: "#c9a46e", exposure: 1.0, envIntensity: 0.6 },
   // Plan: cooler, technical
-  { background: "#102238", fog: [140, 360], sun: "#e3eaf3", sunIntensity: 1.2, sky: "#5b7394", ground: "#151d27", hemiIntensity: 0.5, accent: "#af8958", exposure: 1.0 },
+  { background: "#102238", fog: [140, 360], sun: "#e3eaf3", sunIntensity: 1.2, sky: "#5b7394", ground: "#151d27", hemiIntensity: 0.5, accent: "#af8958", exposure: 1.0, envIntensity: 0.7 },
   // Build: overcast daylight on site
-  { background: "#3a4656", fog: [120, 360], sun: "#fff1dc", sunIntensity: 2.6, sky: "#a9b4c2", ground: "#3a3632", hemiIntensity: 0.85, accent: "#af8958", exposure: 1.05 },
+  { background: "#3a4656", fog: [120, 360], sun: "#fff1dc", sunIntensity: 2.6, sky: "#a9b4c2", ground: "#3a3632", hemiIntensity: 0.85, accent: "#af8958", exposure: 1.05, envIntensity: 1.0 },
   // Interior: warm hall, blue-hour city through the glass
-  { background: "#16294a", fog: [90, 320], sun: "#9fb6d8", sunIntensity: 0.35, sky: "#b8b2a8", ground: "#4a3a2e", hemiIntensity: 1.05, accent: "#d8c398", exposure: 1.18 },
+  { background: "#16294a", fog: [90, 320], sun: "#9fb6d8", sunIntensity: 0.35, sky: "#b8b2a8", ground: "#4a3a2e", hemiIntensity: 1.05, accent: "#d8c398", exposure: 1.18, envIntensity: 0.9 },
   // Handover: blue-hour dusk, warm architectural lighting
-  { background: "#1a2f50", fog: [90, 300], sun: "#9fb6d8", sunIntensity: 0.55, sky: "#4f6f9e", ground: "#2a2622", hemiIntensity: 0.75, accent: "#d8c398", exposure: 1.1 },
+  { background: "#1a2f50", fog: [90, 300], sun: "#9fb6d8", sunIntensity: 0.55, sky: "#4f6f9e", ground: "#2a2622", hemiIntensity: 0.75, accent: "#d8c398", exposure: 1.1, envIntensity: 0.75 },
 ];
 
 export type Quality = "high" | "medium" | "low";
 
-export const qualitySettings: Record<Quality, { dpr: [number, number]; shadowMap: number; envResolution: number }> = {
-  high: { dpr: [1, 1.75], shadowMap: 2048, envResolution: 256 },
-  medium: { dpr: [1, 1.25], shadowMap: 1024, envResolution: 128 },
-  // Phones: high-DPI screens, smaller GPUs — cap pixels, keep shadows modest.
-  low: { dpr: [1, 1.5], shadowMap: 1024, envResolution: 64 },
+export type QualitySettings = {
+  dpr: [number, number];
+  shadowMap: number;
+  envResolution: number;
+  /**
+   * Ambient occlusion (N8AO): full res, half res, or off. Off on every tier — on an
+   * Apple M4 at DPR 1 it held the hero at 30 fps; grounding comes from contact +
+   * soft sun shadows instead. Dev: ?ao=full|half forces it on.
+   */
+  ao: "off" | "half" | "full";
+  /** Edge size of generated PBR texture sets. */
+  textureSize: 512 | 1024;
+  contactShadows: boolean;
+  /** Multiplies LOD switch distances (lower = coarser sooner). */
+  lodBias: number;
+  /** Depth of field on the interior / handover holds. */
+  dof: boolean;
 };
+
+export const qualitySettings: Record<Quality, QualitySettings> = {
+  high: { dpr: [1, 1.75], shadowMap: 4096, envResolution: 256, ao: "off", textureSize: 1024, contactShadows: true, lodBias: 1, dof: false },
+  medium: { dpr: [1, 1.25], shadowMap: 2048, envResolution: 128, ao: "off", textureSize: 512, contactShadows: true, lodBias: 0.75, dof: false },
+  // Phones: high-DPI screens, smaller GPUs — cap pixels, no AO, modest shadows.
+  low: { dpr: [1, 1.5], shadowMap: 1024, envResolution: 64, ao: "off", textureSize: 512, contactShadows: true, lodBias: 0.5, dof: false },
+};
+
+/**
+ * Performance step-down when the frame rate declines:
+ * 1 → lowest DPR, 2 → AO off, 3 → shadow map halved (and DOF off).
+ */
+export function degradeSettings(base: QualitySettings, level: number): QualitySettings {
+  const s = { ...base };
+  if (level >= 2) s.ao = "off";
+  if (level >= 3) {
+    s.shadowMap = Math.max(512, base.shadowMap / 2);
+    s.dof = false;
+  }
+  return s;
+}
 
 /** Pointer parallax applied to the camera (world units). */
 export const POINTER_PARALLAX = { x: 1.2, y: 0.6 };

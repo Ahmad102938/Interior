@@ -14,12 +14,18 @@ export const FLOOR_H = 4.2;
 export const LEVELS = [0, 4.2, 8.4, 12.6, 16.8];
 export const ROOF = 21;
 
+/* Façade detail (metres). */
+export const FIN_PITCH = 3;
+export const FIN_DEPTH = 0.45;
+export const SPANDREL_H = 0.55;
+
 /** Solid board-formed concrete masses. */
 export const concrete: Vol[] = [
   { name: "tower", x: [-3, 7], y: [0, 26], z: [2, 13] },
   { name: "leftPier", x: [-20, -15], y: [0, 21], z: [-2, 10] },
   { name: "rightPier", x: [19, 21.5], y: [0, 22], z: [-2, 12.5] },
-  { name: "rightFrame", x: [7, 21.5], y: [17.5, 22], z: [-2, 12.5] },
+  // Tucked 3 cm inside the right pier: shared faces with it would z-fight (flicker).
+  { name: "rightFrame", x: [7, 19.1], y: [17.5, 21.97], z: [-1.97, 12.47] },
   { name: "leftCanopy", x: [-15, -3], y: [17, 21], z: [-2, 10.5] },
   { name: "back", x: [-20, 21.5], y: [0, 22], z: [-14, -2] },
   { name: "roofBox", x: [-12, -3], y: [22, 25.5], z: [-12, -4] },
@@ -115,17 +121,25 @@ export type Tag = {
   /** Which way the leader line runs, and its horizontal reach in px. */
   side: "left" | "right";
   reach: number;
+  /** false = desktop only (keeps the narrow phone frame uncluttered). */
+  portrait?: boolean;
+  /** Leader direction on phones, when it differs from desktop. */
+  phoneSide?: "left" | "right";
 };
 export const tagsAt: Tag[] = [
   // Design — measured, studied, set out
   { label: "Building height", detail: "26.0 m", pos: [2, 26.2, 13], when: [0.62, 0.82, 1.22, 1.34], side: "right", reach: 72 },
-  { label: "Roof level", detail: "+21.0 m", pos: [24.5, 21, 13.5], when: [0.66, 0.86, 1.22, 1.34], side: "right", reach: 44 },
-  { label: "Level 03", detail: "+12.6 m", pos: [24.5, 12.6, 13.5], when: [0.7, 0.9, 1.22, 1.34], side: "right", reach: 44 },
+  { label: "Roof level", detail: "+21.0 m", pos: [24.5, 21, 13.5], when: [0.66, 0.86, 1.22, 1.34], side: "right", reach: 44 , portrait: false },
+  { label: "Level 03", detail: "+12.6 m", pos: [24.5, 12.6, 13.5], when: [0.7, 0.9, 1.22, 1.34], side: "right", reach: 44 , portrait: false },
   { label: "Solar study", detail: "Sun path & daylight", pos: [-30, 26, -20], when: [0.74, 0.94, 1.22, 1.34], side: "left", reach: 40 },
   // Plan — exploded floors
   { label: "Roof plant", detail: "AHUs · chillers · PV", pos: [14, 21 + 2.4, -9.3], when: [1.66, 1.84, 2.22, 2.32], level: 5, side: "right", reach: 56 },
   { label: "Office floor", detail: "Column-free plate", pos: [19.5, LEVELS[3], 8], when: [1.7, 1.88, 2.22, 2.32], level: 3, side: "right", reach: 48 },
   { label: "Services", detail: "HVAC · power · water", pos: [19, LEVELS[1] + 3.3, -3.6], when: [1.74, 1.92, 2.22, 2.32], level: 1, side: "right", reach: 56 },
+  // Build — the other verticals going in alongside the building (telecom + solar); fully on at the s = 3 hold
+  { label: "Telecom", detail: "Ground-based tower · 3 sectors", pos: [65.5, 40, -6], when: [2.84, 2.97, 3.15, 3.26], side: "left", reach: 48 },
+  { label: "Solar", detail: "Ground-mount PV · EV carport", pos: [41, 1.8, 6], when: [2.8, 2.94, 3.15, 3.26], side: "right", phoneSide: "left", reach: 28 },
+  { label: "Rooftop solar", detail: "~400 kWp on the office roof", pos: [2, 22.6, -9], when: [2.86, 2.98, 3.15, 3.26], side: "left", reach: 36, portrait: false },
 ];
 
 /* ---------- Context: neighbouring blocks & streets ---------- */

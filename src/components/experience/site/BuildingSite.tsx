@@ -31,11 +31,16 @@ import { BLUEPRINT_DRAW_SECONDS, STORY_PANELS, stageTimeline as T } from "@/conf
 import { EXPLODE_GAP, explodeFactor, window01 } from "./stage";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
 import { getMaterials } from "../models/materials";
-import { concretePanels } from "../models/textures";
+import { makeRevealClip, useRevealClip } from "../models/reveal";
+import { concreteSet } from "../models/textures";
+import { useSceneQuality } from "../quality";
 import { BoxInstances, Members, latticeSegments, unitCylinder, useConst, type BoxItem, type Segment } from "../models/primitives";
 import {
   FLOOR_H,
+  FIN_DEPTH,
+  FIN_PITCH,
   LEVELS,
+  SPANDREL_H,
   ROOF,
   bays,
   blueprintLines,
@@ -50,8 +55,12 @@ import {
   volSize,
   type V3,
 } from "./building";
-import { worldBox } from "./geometry";
+import { worldRoundedBox } from "./geometry";
 import { Silhouette, Worker } from "./Worker";
+import { COMPACT_LABEL_W } from "../Callout";
+
+/** Horizontal distance (px) from a compact callout's anchor to its label. */
+const PHONE_LEADER = 20;
 import { INTERIOR_LIGHTS } from "./InteriorHall";
 
 const SOFFIT_LIGHTS: V3[] = [
@@ -86,21 +95,31 @@ function edgesOf(boxes: { p: V3; s: V3 }[]) {
 function slabParts(y: number): BoxItem[] {
   const t = 0.35;
   const a = bays.atrium;
+  // Slab edges stop 5 cm inside the outer walls: edges lying in the wall planes z-fight (dashed flicker at every floor).
+  const e = 0.05;
+  const [x0, x1] = [footprint.x[0] + e, footprint.x[1] - e];
+  const [z0, z1] = [footprint.z[0] + e, footprint.z[1]];
   return [
-    { p: [(footprint.x[0] + a.x[0]) / 2, y, (footprint.z[0] + footprint.z[1]) / 2], s: [a.x[0] - footprint.x[0], t, footprint.z[1] - footprint.z[0]] },
-    { p: [(a.x[0] + a.x[1]) / 2, y, (footprint.z[0] + a.z[0]) / 2], s: [a.x[1] - a.x[0], t, a.z[0] - footprint.z[0]] },
-    { p: [(a.x[1] + footprint.x[1]) / 2, y, (footprint.z[0] + footprint.z[1]) / 2], s: [footprint.x[1] - a.x[1], t, footprint.z[1] - footprint.z[0]] },
+    { p: [(x0 + a.x[0]) / 2, y, (z0 + z1) / 2], s: [a.x[0] - x0, t, z1 - z0] },
+    { p: [(a.x[0] + a.x[1]) / 2, y, (z0 + a.z[0]) / 2], s: [a.x[1] - a.x[0], t, a.z[0] - z0] },
+    { p: [(a.x[1] + x1) / 2, y, (z0 + z1) / 2], s: [x1 - a.x[1], t, z1 - z0] },
   ];
 }
 
 export function BuildingSite({ progress }: { progress: React.RefObject<ProgressController> }) {
   const lib = getMaterials();
   const drawT = useRef(0);
+  // Rising parts are revealed by a clipping plane (bevels never stretch).
+  const colClip = useRevealClip(lib.concrete);
+  const { settings } = useSceneQuality();
 
   const M = useConst(() => {
     const gold = new Color("#d8b77a");
     return {
-      facade: new MeshStandardMaterial({ map: concretePanels(), color: "#f2eee8", roughness: 0.82, metalness: 0, envMapIntensity: 0.8 }),
+      facade: (() => {
+        const t = concreteSet(settings.textureSize);
+        return new MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap, color: "#f2eee8", roughness: 1, metalness: 0, envMapIntensity: 0.8 });
+      })(),
       wireLine: new LineBasicMaterial({ color: gold, transparent: true, opacity: 0.9 }),
       wireFill: new MeshBasicMaterial({ color: gold, transparent: true, opacity: 0.06, depthWrite: false, side: DoubleSide }),
       slabLine: new LineBasicMaterial({ color: "#9fb6d4", transparent: true, opacity: 0.7 }),
@@ -135,10 +154,39 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
     concrete.map((v) => {
       const c = volCenter(v);
       const s = volSize(v);
-      return { name: v.name, geo: worldBox(s[0], s[1], s[2], 9.6), base: [c[0], v.y[0], c[2]] as V3, h: s[1] };
+      return { name: v.name, geo: worldRoundedBox(s[0], s[1], s[2], 0.22, 9.6), base: [c[0], v.y[0], c[2]] as V3, h: s[1] };
     }),
   );
   useEffect(() => () => volumes.forEach((v) => v.geo.dispose()), [volumes]);
+  // Each mass rises by clipping (bevelled, so never scaled); k per mass feeds the formwork.
+  const volClips = useConst(() => concrete.map(() => makeRevealClip(M.facade)));
+  const volK = useConst(() => concrete.map(() => 0));
+  useEffect(() => () => volClips.forEach((c) => c.dispose()), [volClips]);
+
+  /* Façade detail (Handover): aluminium fins, navy spandrels at each floor, copings. */
+  const facade = useConst(() => {
+    const fins: BoxItem[] = [];
+    const spandrels: BoxItem[] = [];
+    for (const b of Object.values(bays)) {
+      const w = b.x[1] - b.x[0];
+      const cx = (b.x[0] + b.x[1]) / 2;
+      for (let x = b.x[0]; x <= b.x[1] + 0.01; x += FIN_PITCH) fins.push({ p: [x, (b.y[0] + b.y[1]) / 2, b.front + FIN_DEPTH / 2 + 0.08], s: [0.14, b.y[1] - b.y[0], FIN_DEPTH] });
+      for (const L of LEVELS.slice(1)) if (L < b.y[1]) spandrels.push({ p: [cx, L, b.front + 0.12], s: [w, SPANDREL_H, 0.22] });
+    }
+    // Neighbouring copings overlap at shared edges; each gets its own height and
+    // overhang (≥ 1.5 cm apart) so no two faces are coplanar — coplanar faces flicker.
+    const copings: BoxItem[] = concrete.map((v, i) => {
+      const [cx, , cz] = volCenter(v);
+      const [w, , d] = volSize(v);
+      const t = 0.14 + i * 0.015;
+      const o = 0.12 + i * 0.03;
+      return { p: [cx, v.y[1] + t / 2, cz], s: [w + o, t, d + o] };
+    });
+    return { fins, spandrels, copings };
+  });
+  const finClip = useConst(() => makeRevealClip(lib.aluminium));
+  const spandrelClip = useConst(() => makeRevealClip(lib.navySpandrel));
+  useEffect(() => () => [finClip, spandrelClip].forEach((c) => c.dispose()), [finClip, spandrelClip]);
 
   const wire = useConst(() => {
     const boxes = [
@@ -308,6 +356,7 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
   const gShell = useRef<Group>(null);
   const slotRef = useRef<Mesh>(null);
   const gMullions = useRef<Group>(null);
+  const gFacade = useRef<Group>(null);
   const gInterior = useRef<Group>(null);
   const gCrane = useRef<Group>(null);
   const gJib = useRef<Group>(null);
@@ -388,13 +437,26 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
       if (o <= 0.001) return;
       tagLift.set(0, tag.level ? tag.level * ex * EXPLODE_GAP : 0, 0);
       tmp.copy(tagWorld[i]).add(tagLift).project(state.camera);
-      el.style.transform = `translate3d(${(tmp.x * 0.5 + 0.5) * width}px,${(-tmp.y * 0.5 + 0.5) * height}px,0)`;
+      const x = (tmp.x * 0.5 + 0.5) * width;
+      const y = (-tmp.y * 0.5 + 0.5) * height;
+      if (width < height) {
+        // Phone: never over the copy (lower ~40%), the header, the rail or off-screen.
+        const visible = tmp.z < 1 && x > 14 && x < width - 44 && y > 72 && y < height * 0.6;
+        if (!visible) {
+          el.style.opacity = "0";
+          return;
+        }
+        const labelX = (tag.phoneSide ?? tag.side) === "right" ? x + PHONE_LEADER : x - PHONE_LEADER - COMPACT_LABEL_W;
+        const dx = Math.min(width - 48 - COMPACT_LABEL_W - labelX, Math.max(12 - labelX, 0));
+        el.style.setProperty("--dx", `${Math.round(dx)}px`);
+      }
+      el.style.transform = `translate3d(${x}px,${y}px,0)`;
     });
 
     // BUILD — frame, slabs floor by floor, concrete masses, crane, scaffold, crew
     const cols = ramp(s, T.columns.rise);
     if (gCols.current) {
-      gCols.current.scale.y = Math.max(0.0001, cols);
+      colClip.set(cols * ROOF);
       show(gCols.current, cols > 0.001);
     }
     const [sa, sb] = T.slab.in;
@@ -410,14 +472,15 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
       if (!g) return;
       const rank = volOrder[i] / (concrete.length - 1);
       const k = ramp(s, [ma + rank * (mb - ma) * 0.6, ma + rank * (mb - ma) * 0.6 + (mb - ma) * 0.4]);
-      g.scale.y = Math.max(0.0001, k);
+      volK[i] = k;
+      volClips[i].set(concrete[i].y[0] + (concrete[i].y[1] - concrete[i].y[0]) * k);
       g.visible = k > 0.001;
     });
     // Formwork band rides the top of each rising concrete mass.
     volRefs.current.forEach((g, i) => {
       const fw = formRefs.current[i];
       if (!g || !fw) return;
-      const k = g.scale.y;
+      const k = volK[i];
       const v = concrete[i];
       fw.visible = g.visible && k > 0.02 && k < 0.985;
       fw.position.y = v.y[0] + (v.y[1] - v.y[0]) * k + 0.1;
@@ -440,6 +503,8 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
       if (!w) return;
       const t = state.clock.elapsedTime + i * 1.3;
       w.rotation.y = workers[i].f + Math.sin(t * 0.6) * 0.3;
+      // Crew on the scaffold only while it is fully up — never standing on thin air
+      if (workers[i].p[1] > 0) w.visible = scaffold > 0.995;
     });
 
     // HANDOVER — glazing, lit interiors, downlights
@@ -447,6 +512,9 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
     M.glass.opacity = glass * 0.32;
     M.balustrade.opacity = glass * 0.18;
     show(gGlass.current, glass > 0.001);
+    finClip.set(glass * 27);
+    spandrelClip.set(glass * 27);
+    show(gFacade.current, glass > 0.001);
     if (gMullions.current) {
       gMullions.current.scale.y = Math.max(0.0001, glass);
       show(gMullions.current, glass > 0.001);
@@ -507,7 +575,7 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
 
       {/* Structure */}
       <group ref={gCols} visible={false}>
-        <BoxInstances items={structure.cols} material={lib.concrete} />
+        <BoxInstances items={structure.cols} material={colClip.material} bevel={0.06} />
       </group>
       {structure.slabs.map((parts, i) => (
         <group
@@ -531,7 +599,7 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
           position={v.base}
           visible={false}
         >
-          <mesh geometry={v.geo} material={M.facade} position={[0, v.h / 2, 0]} castShadow receiveShadow />
+          <mesh geometry={v.geo} material={volClips[i].material} position={[0, v.h / 2, 0]} castShadow receiveShadow />
         </group>
       ))}
 
@@ -591,6 +659,11 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
         <mesh ref={slotRef} position={[(slot.x[0] + slot.x[1]) / 2, (slot.y[0] + slot.y[1]) / 2, slot.z]} material={M.slot}>
           <boxGeometry args={[slot.x[1] - slot.x[0], slot.y[1] - slot.y[0], 0.05]} />
         </mesh>
+      </group>
+      <group ref={gFacade} visible={false}>
+        <BoxInstances items={facade.fins} material={finClip.material} bevel={0.04} />
+        <BoxInstances items={facade.spandrels} material={spandrelClip.material} bevel={0.05} />
+        <BoxInstances items={facade.copings} material={lib.aluminium} bevel={0.04} castShadow={false} />
       </group>
       <group ref={gMullions} visible={false}>
         <Members segments={glazing.mullions} thickness={0.1} material={lib.blackMetal} />

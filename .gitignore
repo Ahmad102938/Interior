@@ -61,3 +61,6 @@ desktop.ini
 # certificates & keys
 *.pem
 *.key
+
+/.superpowers/
+/.playwright-mcp/

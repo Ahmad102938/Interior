@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
+  MeshPhysicalMaterial,
   Color,
   CylinderGeometry,
   DoubleSide,
@@ -24,7 +25,7 @@ import { STORY_PANELS, stageTimeline as T } from "@/config/experience";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
 import { getMaterials } from "../models/materials";
 import { solarModule } from "../models/textures";
-import { BoxInstances, Members, latticeSegments, unitBox, unitCylinder, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
+import { BoxInstances, Members, bevelBox, bevelBoxSized, latticeSegments, unitBox, unitCylinder, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
 import { contextBlocks, roads, type Vol } from "./building";
 import { ramp, window01 } from "./stage";
 
@@ -50,6 +51,11 @@ const HUB: V3 = [43.8, 0, 20];
 
 /** Neighbours carrying rooftop solar (by name in `contextBlocks`). */
 const SOLAR_ROOFS = ["n1", "n4", "n5", "n6", "n8"];
+
+/** Unit bevelled box for scaled tower parts (platforms, antennas, cabinets). */
+const towerBevel = bevelBox(0.08);
+/** One PV module at real size (1 × 1.7 m, 50 mm thick) with a bevelled aluminium edge. */
+const moduleGeo = bevelBoxSized(1, 0.05, 1.7, 0.02, 1);
 
 const wheelGeo = new CylinderGeometry(0.36, 0.36, 0.26, 14);
 wheelGeo.rotateX(Math.PI / 2);
@@ -267,7 +273,18 @@ export function VerticalTraces({ progress }: { progress: React.RefObject<Progres
       pvWire: new MeshBasicMaterial({ color: "#6fb291", transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }),
       farmWire: new MeshBasicMaterial({ color: "#7cc4a0", transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }),
       mark: new MeshBasicMaterial({ color: "#e6c88c", transparent: true, opacity: 0, depthWrite: false }),
-      pv: new MeshStandardMaterial({ map: cell, emissiveMap: cell, emissive: new Color("#ffffff"), emissiveIntensity: 0.06, metalness: 0.25, roughness: 0.22, envMapIntensity: 1.6 }),
+      // Glass-fronted modules: clearcoat gives the crisp sky reflection of real PV glass.
+      pv: new MeshPhysicalMaterial({
+        map: cell,
+        emissiveMap: cell,
+        emissive: new Color("#ffffff"),
+        emissiveIntensity: 0.05,
+        metalness: 0.2,
+        roughness: 0.32,
+        clearcoat: 1,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 1.6,
+      }),
       pile: new MeshStandardMaterial({ color: "#a9afb4", metalness: 0.8, roughness: 0.4 }),
       footing: new MeshStandardMaterial({ map: lib.concrete.map, color: "#cfcac1", roughness: 0.9 }),
       beacon: new MeshStandardMaterial({ color: "#5a0d0d", emissive: new Color("#ff2a1a"), emissiveIntensity: 0 }),
@@ -306,10 +323,42 @@ export function VerticalTraces({ progress }: { progress: React.RefObject<Progres
       { p: [tx, top + 5.2, tz], s: [0.38, 0.38, 0.38] },
       { p: [tx + 1.2, top * 0.5, tz + 1.2], s: [0.3, 0.3, 0.3] },
     ];
-    const towerFooting: BoxItem[] = [
-      { p: [tx, 0.25, tz], s: [6.4, 0.5, 6.4] },
-      { p: [tx - 4.6, 1.3, tz + 1], s: [2.6, 2.6, 3.4] }, // equipment shelter
-    ];
+    // Rest platforms at 20 m and 36 m (grating + handrail), cable ladder up the street face, RRUs behind the antennas.
+    const halfAt = (h: number) => 2.4 + ((0.7 - 2.4) * h) / TOWER_H;
+    const platforms: BoxItem[] = [20, 36].map((h) => ({ p: [tx, h, tz], s: [halfAt(h) * 2 + 1.4, 0.1, halfAt(h) * 2 + 1.4] }));
+    const platformRails: Segment[] = [20, 36].flatMap((h) => {
+      const e = halfAt(h) + 0.7;
+      const c: V3[] = [[tx - e, h + 1.1, tz - e], [tx + e, h + 1.1, tz - e], [tx + e, h + 1.1, tz + e], [tx - e, h + 1.1, tz + e]];
+      return c.flatMap((a, i): Segment[] => [[a, c[(i + 1) % 4]], [[a[0], h, a[2]], a]]);
+    });
+    const ladder: Segment[] = [[[tx + 0.5, 0.5, tz + halfAt(0) - 0.15], [tx + 0.4, top - 0.5, tz + halfAt(top) - 0.15]]];
+    const rrus = sectors(tx, tz, top - 4.6, 0.55, 1.15);
+
+    /* Equipment compound: plinth, 2 outdoor BTS cabinets, power/battery cabinet, 15 kVA DG, fence, gravel. */
+    const cx = tx - 5.2;
+    const compound = {
+      gravel: [{ p: [tx - 2.4, 0.03, tz + 0.6], s: [12.6, 0.06, 10.6] }] as BoxItem[],
+      plinth: [{ p: [cx, 0.12, tz + 0.6], s: [1.9, 0.24, 7.4] }] as BoxItem[],
+      cabinets: [
+        { p: [cx, 1.2, tz - 2.2], s: [0.9, 1.9, 0.8] },
+        { p: [cx, 1.2, tz - 1.1], s: [0.9, 1.9, 0.8] },
+        { p: [cx, 1.1, tz + 0.2], s: [1.1, 1.7, 0.9] },
+      ] as BoxItem[],
+      dg: [{ p: [cx, 1.05, tz + 2.6], s: [1.4, 1.6, 2.6] }] as BoxItem[],
+      fence: [] as BoxItem[],
+      posts: [] as Segment[],
+    };
+    const [cfx0, cfx1, cfz0, cfz1] = [tx - 8.4, tx + 3.6, tz - 4.4, tz + 5.6];
+    compound.fence.push(
+      { p: [(cfx0 + cfx1) / 2, 1.2, cfz0], s: [cfx1 - cfx0, 2.4, 0.03] },
+      { p: [(cfx0 + cfx1) / 2, 1.2, cfz1], s: [cfx1 - cfx0, 2.4, 0.03] },
+      { p: [cfx0, 1.2, (cfz0 + cfz1) / 2], s: [0.03, 2.4, cfz1 - cfz0] },
+      { p: [cfx1, 1.2, (cfz0 + cfz1) / 2], s: [0.03, 2.4, cfz1 - cfz0] },
+    );
+    for (let x = cfx0; x <= cfx1 + 0.01; x += 2.4) for (const z of [cfz0, cfz1]) compound.posts.push([[x, 0, z], [x, 2.5, z]]);
+    for (let z = cfz0 + 2.4; z < cfz1; z += 2.4) for (const x of [cfx0, cfx1]) compound.posts.push([[x, 0, z], [x, 2.5, z]]);
+
+    const towerFooting: BoxItem[] = [{ p: [tx, 0.25, tz], s: [6.4, 0.5, 6.4] }];
     const towerMarks: BoxItem[] = [
       ...lat.legs.filter((l) => lowestY(l) === 0).map<BoxItem>(([a]) => ({ p: [a[0], 0.04, a[2]], s: [0.7, 0.04, 0.7] })),
       { p: [tx, 0.03, tz], s: [6.6, 0.02, 0.12] },
@@ -372,21 +421,44 @@ export function VerticalTraces({ progress }: { progress: React.RefObject<Progres
       ...moduleRows([-24.6, -19], [-17.3, -14.7], 2.05, 0.3, 1.3),
     ];
 
+    /* Office roof: ~400 kWp on the back block and the office frame (south-facing, ~15° tilt). */
+    const officeRoofPv = [...moduleRows([-1, 20.5], [-13.5, -2.5], 22, 0.26), ...moduleRows([8, 21], [-1.5, 12], 22, 0.26)];
+
     const segs = (list: Segment[], th: number) => list.map((sg) => segMatrix(sg, th));
+    // Modules use the real-size bevelled geometry, so instances carry no scale.
+    const modBoxes = (list: BoxItem[]) => list.map((b) => boxMatrix({ ...b, s: [1, 1, 1] }));
     const boxes = (list: BoxItem[]) => list.map(boxMatrix);
     return {
-      tower: { legs: segs(legs, 0.22), bracing: segs(bracing, 0.08), fitOut: boxes(fitOut), dishes: boxes(dishes) },
+      tower: {
+        legs: segs(legs, 0.24),
+        bracing: segs(bracing, 0.08),
+        fitOut: boxes(fitOut),
+        dishes: boxes(dishes),
+        platforms: boxes(platforms),
+        rails: segs(platformRails, 0.05),
+        ladder: segs(ladder, 0.32),
+        rrus: boxes(rrus),
+      },
+      compound: {
+        gravel: compound.gravel,
+        plinth: boxes(compound.plinth),
+        cabinets: boxes(compound.cabinets),
+        dg: boxes(compound.dg),
+        fence: boxes(compound.fence),
+        posts: segs(compound.posts, 0.07),
+      },
       beacons,
       towerFooting,
       towerMarks,
       roofSite,
-      farm: { piles: segs(piles, 0.12), rails: segs(rails, 0.1), modules: boxes(modules) },
+      farm: { piles: segs(piles, 0.12), rails: segs(rails, 0.1), modules: modBoxes(modules) },
+      officeRoofPv: modBoxes(officeRoofPv),
       farmMarks,
       inverter,
-      carport: { frame: segs([...posts, ...beams], 0.22), modules: boxes(canopyPv), chargers: boxes(chargers) },
+      carport: { frame: segs([...posts, ...beams], 0.22), modules: modBoxes(canopyPv), chargers: boxes(chargers) },
       chargeLights,
       bayLines,
-      roofPv: boxes(roofPv),
+      roofPv: modBoxes(roofPv),
       roofPvItems: roofPv,
       cabinPv,
     };
@@ -498,8 +570,8 @@ export function VerticalTraces({ progress }: { progress: React.RefObject<Progres
         <Staged items={geo.tower.legs} frac={get.draw} material={M.wire} drop={0} />
         <Staged items={geo.tower.bracing} frac={get.draw} material={M.wire} drop={0} />
         <Staged items={geo.tower.fitOut} frac={get.draw} material={M.wire} drop={0} />
-        <Staged items={geo.farm.modules} frac={get.draw} material={M.farmWire} drop={0} />
-        <Staged items={geo.carport.modules} frac={get.draw} material={M.farmWire} drop={0} />
+        <Staged items={geo.farm.modules} frac={get.draw} material={M.farmWire} geometry={moduleGeo} drop={0} />
+        <Staged items={geo.carport.modules} frac={get.draw} material={M.farmWire} geometry={moduleGeo} drop={0} />
       </group>
       <group ref={roofWire} visible={false}>
         <BoxInstances items={geo.roofPvItems} material={M.pvWire} castShadow={false} receiveShadow={false} />
@@ -513,10 +585,21 @@ export function VerticalTraces({ progress }: { progress: React.RefObject<Progres
       {/* Build: telecom tower */}
       <group ref={footing} visible={false}>
         <BoxInstances items={geo.towerFooting} material={M.footing} castShadow={false} />
+        <BoxInstances items={geo.compound.gravel} material={lib.gravel} castShadow={false} />
       </group>
-      <Staged items={geo.tower.legs} frac={get.rise} material={lib.galvanised} drop={1.5} />
+      <Staged items={geo.tower.legs} frac={get.rise} material={lib.galvanised} geometry={unitCylinder} drop={1.5} castShadow />
       <Staged items={geo.tower.bracing} frac={get.rise} material={lib.galvanised} drop={1.5} />
-      <Staged items={geo.tower.fitOut} frac={get.fitOut} material={lib.antennaPanel} drop={2} />
+      <Staged items={geo.tower.ladder} frac={get.rise} material={lib.galvanised} drop={1.5} />
+      <Staged items={geo.tower.platforms} frac={get.rise} material={lib.steelDark} geometry={towerBevel} drop={1.5} />
+      <Staged items={geo.tower.rails} frac={get.rise} material={lib.galvanised} drop={1} />
+      <Staged items={geo.tower.fitOut} frac={get.fitOut} material={lib.antennaPanel} geometry={towerBevel} drop={2} />
+      <Staged items={geo.tower.rrus} frac={get.fitOut} material={lib.steelDark} geometry={towerBevel} drop={2} />
+      {/* Equipment compound */}
+      <Staged items={geo.compound.plinth} frac={get.rise} material={lib.concreteDark} geometry={towerBevel} drop={0} castShadow />
+      <Staged items={geo.compound.cabinets} frac={get.fitOut} material={lib.cabinet} geometry={towerBevel} drop={1} castShadow />
+      <Staged items={geo.compound.dg} frac={get.fitOut} material={lib.cabinet} geometry={towerBevel} drop={1} castShadow />
+      <Staged items={geo.compound.posts} frac={get.rise} material={lib.galvanised} geometry={unitCylinder} drop={0} />
+      <Staged items={geo.compound.fence} frac={get.rise} material={lib.fence} drop={0} />
       <Staged items={geo.tower.dishes} frac={get.fitOut} material={lib.dish} geometry={unitCylinder} drop={2} />
       <group ref={beacons} visible={false}>
         <BoxInstances items={geo.beacons} material={M.beacon} castShadow={false} receiveShadow={false} />
@@ -537,11 +620,12 @@ export function VerticalTraces({ progress }: { progress: React.RefObject<Progres
       {/* Build: solar farm */}
       <Staged items={geo.farm.piles} frac={get.piles} material={M.pile} drop={0.8} />
       <Staged items={geo.farm.rails} frac={get.rails} material={M.pile} drop={0.6} />
-      <Staged items={geo.farm.modules} frac={get.modules} material={M.pv} drop={1.4} castShadow />
+      <Staged items={geo.farm.modules} frac={get.modules} material={M.pv} geometry={moduleGeo} drop={1.4} castShadow />
+      <Staged items={geo.officeRoofPv} frac={get.roof} material={M.pv} geometry={moduleGeo} drop={0.6} castShadow />
 
       {/* Build: solar carport + chargers */}
       <Staged items={geo.carport.frame} frac={get.frame} material={lib.blackMetal} drop={1} castShadow />
-      <Staged items={geo.carport.modules} frac={get.canopy} material={M.pv} drop={1.2} />
+      <Staged items={geo.carport.modules} frac={get.canopy} material={M.pv} geometry={moduleGeo} drop={1.2} />
       <Staged items={geo.carport.chargers} frac={get.chargers} material={M.charger} drop={0.6} />
       <group ref={hubExtras} visible={false}>
         <BoxInstances items={geo.chargeLights} material={M.charge} castShadow={false} receiveShadow={false} />
@@ -551,7 +635,7 @@ export function VerticalTraces({ progress }: { progress: React.RefObject<Progres
 
       {/* Neighbours' roofs go solar as the city around the site is built */}
       <group ref={neighbours} visible={false}>
-        <Staged items={geo.roofPv} frac={get.roof} material={M.pv} drop={0} />
+        <Staged items={geo.roofPv} frac={get.roof} material={M.pv} geometry={moduleGeo} drop={0} />
       </group>
 
       <group ref={roofSite} visible={false}>
