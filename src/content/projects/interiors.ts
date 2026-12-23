@@ -38,7 +38,7 @@ export const interiorProjects: Project[] = [
     location: { state: "" },
     category: "interiors",
     primaryVertical: "interiors",
-    projectStatus: "ongoing",
+    projectStatus: "completed",
     summary: "A commercial office interior project spanning approximately 1,900 sq. ft., featuring a branded reception area, glass-partitioned cabins, meeting rooms, executive spaces and dedicated work areas. The interior combines contemporary finishes, lighting and custom-built elements to create a professional workplace.",
     scope: ["Reception and branded feature wall", "Glass partitions and cabin spaces", "Meeting and conference rooms", "Executive cabin interiors", "Ceiling and lighting finishes", "Pantry and washroom finishing", "Workstation and furniture installation"],
     featuredImage: { src: "/images/projects/R6.jpeg", alt: "Fitted-out workplace", position: "50% 55%" },
