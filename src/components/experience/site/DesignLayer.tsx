@@ -23,7 +23,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { STORY_PANELS, stageTimeline as T } from "@/config/experience";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
 import { BoxInstances, useConst, type BoxItem } from "../models/primitives";
-import { cityWindows } from "../models/textures";
+import { asphalt as asphaltMap, cityWindows, textureSet } from "../models/textures";
 import { LEVELS, ROOF, contextBlocks, roads, volCenter, volSize } from "./building";
 import { worldBox } from "./geometry";
 import { ramp, window01 } from "./stage";
@@ -47,7 +47,7 @@ export function DesignLayer({ progress }: { progress: React.RefObject<ProgressCo
       sunPath: new LineDashedMaterial({ color: "#d8b77a", dashSize: 1.2, gapSize: 0.8, transparent: true, opacity: 0 }),
       sun: new MeshBasicMaterial({ color: "#ffd79a", transparent: true, opacity: 0 }),
       dim: new LineBasicMaterial({ color: "#e6c88c", transparent: true, opacity: 0 }),
-      asphalt: new MeshStandardMaterial({ color: "#26292d", roughness: 0.9 }),
+      asphalt: new MeshStandardMaterial({ ...textureSet("asphalt", asphaltMap(), 512, { strength: 2, roughness: [0.85, 0.12] }), color: "#5a5e64", roughness: 1 }),
       kerb: new MeshStandardMaterial({ color: "#8e8b85", roughness: 0.9 }),
       lane: new MeshBasicMaterial({ color: "#d9d4c8" }),
     };
@@ -94,7 +94,14 @@ export function DesignLayer({ progress }: { progress: React.RefObject<ProgressCo
     dimGeo.setAttribute("position", new Float32BufferAttribute(d, 3));
 
     // Streets: asphalt, kerbs, lane dashes
-    const asphalt: BoxItem[] = roads.map((r) => ({ p: [(r.x[0] + r.x[1]) / 2, 0.02, (r.z[0] + r.z[1]) / 2], s: [r.x[1] - r.x[0], 0.04, r.z[1] - r.z[0]] }));
+    // Merged at world scale (6 m per texture repeat), so the surface never stretches along a road
+    const asphalt = mergeGeometries(
+      roads.map((r) => {
+        const g = worldBox(r.x[1] - r.x[0], 0.04, r.z[1] - r.z[0], 6);
+        g.translate((r.x[0] + r.x[1]) / 2, 0.02, (r.z[0] + r.z[1]) / 2);
+        return g;
+      }),
+    )!;
     const kerbs: BoxItem[] = roads.flatMap((r) =>
       r.dir === "x"
         ? [r.z[0], r.z[1]].map<BoxItem>((z) => ({ p: [(r.x[0] + r.x[1]) / 2, 0.1, z], s: [r.x[1] - r.x[0], 0.2, 0.3] }))
@@ -116,6 +123,7 @@ export function DesignLayer({ progress }: { progress: React.RefObject<ProgressCo
       geo.sunGeo.dispose();
       geo.dimGeo.dispose();
       geo.sectionEdges.dispose();
+      geo.asphalt.dispose();
       geo.ctxBoxes.forEach((b) => b.geo.dispose());
     },
     [M, geo],
@@ -220,7 +228,7 @@ export function DesignLayer({ progress }: { progress: React.RefObject<ProgressCo
 
       {/* Streets */}
       <group ref={streets} visible={false}>
-        <BoxInstances items={geo.asphalt} material={M.asphalt} castShadow={false} />
+        <mesh geometry={geo.asphalt} material={M.asphalt} receiveShadow />
         <BoxInstances items={geo.kerbs} material={M.kerb} castShadow={false} />
         <BoxInstances items={geo.lanes} material={M.lane} castShadow={false} receiveShadow={false} />
       </group>

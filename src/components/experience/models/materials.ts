@@ -1,6 +1,6 @@
 import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial } from "three";
 import { brand } from "@/config/theme";
-import { concreteSet, corrugated, pvModules, repeatSet, speckle, stone, terrazzoSet, textureSet, timberSet, wood, type TextureSet } from "./textures";
+import { brushed, concreteSet, corrugated, pvModules, repeatSet, spangle, speckle, stone, terrazzoSet, textureSet, timberSet, wood, wornPaint, type TextureSet } from "./textures";
 
 /**
  * One shared PBR material library for all four environments — the main lever
@@ -28,8 +28,17 @@ function build(size: 512 | 1024) {
   const stoneFloorSet = textureSet("stone-floor", stone(5), size, { strength: 1.2, roughness: [0.3, 0.12] });
   const roofSet = textureSet("roof-sheet", corrugated("#a3a9ae", 1), size, { strength: 5, roughness: [0.45, 0.1], blur: false });
   const wallSet = textureSet("wall-sheet", corrugated("#c4c6c4", 1), size, { strength: 5, roughness: [0.5, 0.1], blur: false });
+  const paintSet = textureSet("worn-paint", wornPaint(), 512, { strength: 0.8, roughness: [0.5, 0.18] });
+  const zincSet = textureSet("spangle", spangle(), 512, { strength: 0.5, roughness: [0.42, 0.14] });
+  const brushedSet = textureSet("brushed", brushed(), 512, { strength: 0.6, roughness: [0.32, 0.12], blur: false });
 
   return {
+    /* ── Painted plant ── */
+    plantYellow: new MeshStandardMaterial({ ...pbr(paintSet), color: "#d79a1c", metalness: 0.1, roughness: 1 }),
+    plantWhite: new MeshStandardMaterial({ ...pbr(paintSet), color: "#e4e6e6", metalness: 0.05, roughness: 0.9 }),
+    plantNavy: new MeshStandardMaterial({ ...pbr(paintSet), color: "#24416a", metalness: 0.1, roughness: 1 }),
+    plantDark: new MeshStandardMaterial({ ...pbr(paintSet), color: "#34373a", metalness: 0.35, roughness: 1 }),
+
     /* ── Model palette (premium presentation model) ── */
     modelBoard: new MeshStandardMaterial({ color: "#ece8e1", roughness: 0.7, metalness: 0, envMapIntensity: 0.9 }),
     concreteFine: new MeshStandardMaterial({ ...pbr(concreteSet(size)), color: "#e4e0d8", roughness: 1, metalness: 0 }),
@@ -49,11 +58,11 @@ function build(size: 512 | 1024) {
       depthWrite: false,
     }),
 
-    galvanised: new MeshStandardMaterial({ color: "#a9afb4", metalness: 0.85, roughness: 0.42, envMapIntensity: 1.1 }),
+    galvanised: new MeshStandardMaterial({ ...pbr(zincSet), color: "#b8bec3", metalness: 0.85, roughness: 1, envMapIntensity: 1.1 }),
     steelDark: new MeshStandardMaterial({ color: "#5d6368", metalness: 0.8, roughness: 0.5 }),
     structuralSteel: new MeshStandardMaterial({ color: "#6b7176", metalness: 0.7, roughness: 0.55 }),
     primedSteel: new MeshStandardMaterial({ color: "#8a5a45", metalness: 0.45, roughness: 0.65 }),
-    aluminium: new MeshStandardMaterial({ color: "#c4c9ce", metalness: 0.9, roughness: 0.3 }),
+    aluminium: new MeshStandardMaterial({ ...pbr(brushedSet), color: "#d0d5da", metalness: 0.9, roughness: 1 }),
     antennaPanel: new MeshStandardMaterial({ color: "#dfe2e4", metalness: 0.05, roughness: 0.55 }),
     dish: new MeshStandardMaterial({ color: "#e6e8e9", metalness: 0.1, roughness: 0.4, side: DoubleSide }),
     cabinet: new MeshStandardMaterial({ color: "#c9ccce", metalness: 0.35, roughness: 0.5 }),
@@ -73,7 +82,7 @@ function build(size: 512 | 1024) {
     roofSheet: new MeshStandardMaterial({ ...pbr(roofSet), metalness: 0.6, roughness: 1, side: DoubleSide }),
     wallSheet: new MeshStandardMaterial({ ...pbr(wallSet), metalness: 0.4, roughness: 1, side: DoubleSide }),
     rebar: new MeshStandardMaterial({ color: "#6e4a36", metalness: 0.6, roughness: 0.7 }),
-    craneYellow: new MeshStandardMaterial({ color: "#b8953e", metalness: 0.5, roughness: 0.5 }),
+    craneYellow: new MeshStandardMaterial({ color: "#d79a1c", metalness: 0.15, roughness: 0.5 }),
     glass: new MeshPhysicalMaterial({
       color: "#dfe9ec",
       metalness: 0,

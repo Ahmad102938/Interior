@@ -60,7 +60,7 @@ export default memo(function ExperienceCanvas({ progress, quality, layout, activ
       }}
       aria-hidden
     >
-      {/* Step down one level per sustained decline: DPR → AO off → smaller shadows. */}
+      {/* Step down one level per sustained decline: DPR → AO and depth of field off → smaller shadows. */}
       <PerformanceMonitor
         onDecline={() =>
           setDeclineLevel((l) => {
@@ -72,7 +72,7 @@ export default memo(function ExperienceCanvas({ progress, quality, layout, activ
       />
       <SceneQualityContext.Provider value={sceneQuality}>
       <ExperienceScene progress={progress} quality={quality} layout={layout} onReady={onReady} />
-      <Effects />
+      <Effects progress={progress} />
       </SceneQualityContext.Provider>
     </Canvas>
   );

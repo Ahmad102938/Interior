@@ -2,21 +2,20 @@
 
 /* eslint-disable react-hooks/immutability -- three.js objects are animated in useFrame */
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { MeshReflectorMaterial } from "@react-three/drei";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
+  BufferAttribute,
   Color,
-  ConeGeometry,
-  CylinderGeometry,
-  IcosahedronGeometry,
+  DoubleSide,
   InstancedMesh,
   Matrix4,
   MeshStandardMaterial,
+  PlaneGeometry,
   Quaternion,
   Euler,
+  ShaderChunk,
   Vector3,
-  type BufferGeometry,
   type Group,
   type PointLight,
   type SpotLight,
@@ -24,7 +23,10 @@ import {
 import { STORY_PANELS, stageTimeline as T } from "@/config/experience";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
 import { getMaterials } from "../models/materials";
-import { paving } from "../models/textures";
+import { usePhotos } from "../models/usePhotos";
+import { leafSpray, pavingSet } from "../models/textures";
+import { buildTree, grassBlade } from "../models/tree";
+import { useSceneQuality } from "../quality";
 import { BoxInstances, useConst, type BoxItem } from "../models/primitives";
 import { benches, planters, steps, trees, uplights, type V3 } from "./building";
 import { worldBox } from "./geometry";
@@ -38,60 +40,58 @@ function rng(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-const bladeGeo = new ConeGeometry(0.035, 1, 3);
-bladeGeo.translate(0, 0.5, 0);
-const leafGeo = new IcosahedronGeometry(1, 2);
-const trunkGeo = new CylinderGeometry(0.6, 1, 1, 8);
-trunkGeo.translate(0, 0.5, 0);
+const bladeGeo = grassBlade();
+
+/** Metres covered by one paving texture repeat (4 × 4 slabs). */
+const PAVE_TILE = 4.8;
+/** Lifts the dark stone so slabs and joints still read at dusk (above 1 on purpose). */
+const PAVE_COLOR = new Color(2.6, 2.6, 2.7);
+/**
+ * Planting sits on its own layer, seen by the main camera only. The plaza
+ * mirror re-renders whatever is on layer 0, and leaves and grass are the
+ * costliest things to draw twice for a reflection nobody can make out.
+ */
+const PLANTING_LAYER = 1;
 
 /**
- * Procedural tree: tapered trunk, a few limbs, clustered canopy. Clusters and
- * limbs are merged into 3 geometries (bark + two leaf tones) — 3 draw calls per
- * tree instead of ~45, which matters because the plaza reflection renders the
- * scene twice. Foliage receives but does not cast shadows.
+ * Plaza sheet with world-scale UVs (the reflective material ignores a texture's
+ * own `repeat`) and soft light/dark patches in vertex colour: worn and slightly
+ * damp areas that also hide the tiling.
  */
-function Tree({ h, r, seed, foliage, foliage2, bark }: { h: number; r: number; seed: number; foliage: MeshStandardMaterial; foliage2: MeshStandardMaterial; bark: MeshStandardMaterial }) {
-  const geos = useConst(() => {
-    const rand = rng(seed * 101 + 7);
-    const trunkH = h * 0.55;
-    const m = new Matrix4();
-    const q = new Quaternion();
-    const e = new Euler();
-    const place = (src: BufferGeometry, p: V3, sc: V3, rot: V3 = [0, 0, 0]) => {
-      const g = src.clone();
-      g.applyMatrix4(m.compose(new Vector3(...p), q.setFromEuler(e.set(...rot)), new Vector3(...sc)));
-      return g;
-    };
-    const barkParts = [place(trunkGeo, [0, 0, 0], [0.22, trunkH, 0.22])];
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + rand();
-      const tilt = 0.5 + rand() * 0.3;
-      barkParts.push(place(trunkGeo, [0, trunkH * 0.85, 0], [0.1, h * 0.35, 0.1], [Math.sin(a) * tilt, 0, Math.cos(a) * tilt]));
-    }
-    const leaves: BufferGeometry[][] = [[], []];
-    const n = 38 + Math.floor(rand() * 10);
-    for (let i = 0; i < n; i++) {
-      const a = rand() * Math.PI * 2;
-      const v = rand() * 2 - 1;
-      const rr = Math.cbrt(rand());
-      const d = Math.sqrt(1 - v * v) * rr * r;
-      const y = trunkH + (h - trunkH) * 0.5 + v * rr * (h - trunkH) * 0.5;
-      const sc = r * (0.15 + rand() * 0.13);
-      leaves[i % 3 === 0 ? 1 : 0].push(place(leafGeo, [Math.cos(a) * d, y, Math.sin(a) * d], [sc, sc * 0.85, sc]));
-    }
-    const merge = (parts: BufferGeometry[]) => {
-      const g = mergeGeometries(parts)!;
-      parts.forEach((p) => p.dispose());
-      return g;
-    };
-    return { bark: merge(barkParts), leaf: merge(leaves[0]), leaf2: merge(leaves[1]) };
-  });
+function plazaGeometry(w: number, d: number) {
+  const g = new PlaneGeometry(w, d, 60, 28);
+  const { position: pos, uv } = g.attributes;
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    uv.setXY(i, x / PAVE_TILE, y / PAVE_TILE);
+    const n = Math.sin(x * 0.21 + Math.sin(y * 0.17) * 2) * 0.5 + Math.sin(y * 0.33 - x * 0.12 + 1.7) * 0.3 + Math.sin(x * 0.55 + y * 0.47) * 0.2;
+    col.fill(0.86 + n * 0.14, i * 3, i * 3 + 3);
+  }
+  g.setAttribute("color", new BufferAttribute(col, 3));
+  return g;
+}
+
+/** Double-sided leaves normally flip their normals on back faces; keep the crown's soft shading instead. */
+function keepNormals(m: MeshStandardMaterial) {
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <normal_fragment_begin>",
+      ShaderChunk.normal_fragment_begin.replace("normal *= faceDirection;", ""),
+    );
+  };
+  m.customProgramCacheKey = () => "keep-normals";
+  return m;
+}
+
+function Tree({ h, r, seed, density, foliage, bark }: { h: number; r: number; seed: number; density: number; foliage: MeshStandardMaterial; bark: MeshStandardMaterial }) {
+  const geos = useConst(() => buildTree(h, r, rng(seed * 101 + 7), density));
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
   return (
     <group>
-      <mesh geometry={geos.bark} material={bark} castShadow />
-      <mesh geometry={geos.leaf} material={foliage} receiveShadow />
-      <mesh geometry={geos.leaf2} material={foliage2} receiveShadow />
+      <mesh geometry={geos.bark} material={bark} layers={PLANTING_LAYER} castShadow />
+      <mesh geometry={geos.leaves} material={foliage} layers={PLANTING_LAYER} receiveShadow />
     </group>
   );
 }
@@ -120,32 +120,45 @@ function Grass({ material }: { material: MeshStandardMaterial }) {
     const m = new Matrix4();
     const q = new Quaternion();
     const e = new Euler();
+    const tint = new Color();
     blades.forEach((b, i) => {
       q.setFromEuler(e.set(...b.r));
       m.compose(new Vector3(...b.p), q, new Vector3(1, b.h, 1));
       mesh.setMatrixAt(i, m);
+      // Taller blades are drier and yellower.
+      mesh.setColorAt(i, tint.setHSL(0.25 - b.h * 0.07, 0.32, 0.2 + b.h * 0.12));
     });
     mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [blades]);
-  return <instancedMesh ref={ref} args={[bladeGeo, material, blades.length]} receiveShadow />;
+  return <instancedMesh ref={ref} args={[bladeGeo, material, blades.length]} layers={PLANTING_LAYER} receiveShadow />;
 }
 
 export function Landscape({ progress, reflections }: { progress: React.RefObject<ProgressController>; reflections: boolean }) {
   const lib = getMaterials();
+  const camera = useThree((st) => st.camera);
+  useEffect(() => {
+    camera.layers.enable(PLANTING_LAYER);
+    return () => camera.layers.disable(PLANTING_LAYER);
+  }, [camera]);
+  const { quality, settings } = useSceneQuality();
+  const paveSet = useConst(() => pavingSet(settings.textureSize));
+  const plazaGeo = useConst(() => plazaGeometry(150, 70));
+  useEffect(() => () => plazaGeo.dispose(), [plazaGeo]);
   const M = useConst(() => {
-    const pave = paving();
-    pave.repeat.set(30, 14);
+    // The bark photo replaces these plain maps later; having maps from the start avoids a shader rebuild then.
+    const { map, normalMap, roughnessMap } = lib.concrete;
     return {
-      paving: new MeshStandardMaterial({ map: pave, roughness: 0.28, metalness: 0.05, envMapIntensity: 1.4 }),
-      planter: new MeshStandardMaterial({ map: lib.concrete.map, color: "#d9d4ca", roughness: 0.85 }),
-      foliage: new MeshStandardMaterial({ color: "#3f5d33", roughness: 0.8 }),
-      foliage2: new MeshStandardMaterial({ color: "#5b7a3c", roughness: 0.8 }),
-      grass: new MeshStandardMaterial({ color: "#5d6b3a", roughness: 0.9 }),
-      bark: new MeshStandardMaterial({ color: "#3b2e25", roughness: 0.95 }),
+      paving: new MeshStandardMaterial({ ...paveSet, roughness: 0.6, metalness: 0.05, envMapIntensity: 1.2, color: PAVE_COLOR, vertexColors: true }),
+      planter: new MeshStandardMaterial({ map, normalMap, roughnessMap, color: "#d9d4ca", roughness: 0.95 }),
+      foliage: keepNormals(new MeshStandardMaterial({ map: leafSpray(), alphaTest: 0.45, side: DoubleSide, vertexColors: true, roughness: 0.75, envMapIntensity: 0.7 })),
+      grass: new MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, side: DoubleSide }),
+      bark: new MeshStandardMaterial({ map, normalMap, roughnessMap, color: "#5a4636", roughness: 1 }),
       uplight: new MeshStandardMaterial({ color: "#fff1d6", emissive: new Color("#ffcf8a"), emissiveIntensity: 0 }),
     };
   });
-  const paveTex = M.paving.map!;
+  const barkOnly = useConst(() => [M.bark]);
+  const loadBark = usePhotos("bark", barkOnly, "#c9b8a6");
   useEffect(() => () => Object.values(M).forEach((m) => m.dispose()), [M]);
 
   const planterGeos = useConst(() =>
@@ -166,6 +179,8 @@ export function Landscape({ progress, reflections }: { progress: React.RefObject
 
   useFrame(() => {
     const s = sceneProgress(progress.current) * (STORY_PANELS - 1);
+    // `override` is the hidden warm-up sweep, not the visitor.
+    loadBark(s, progress.current.override !== null);
     // Paving slides up from beneath the site ground (opaque — no transparency cost).
     const pv = ramp(s, T.landscape.in);
     if (pave.current) {
@@ -193,23 +208,26 @@ export function Landscape({ progress, reflections }: { progress: React.RefObject
     <group>
       {/* Plaza paving (rises into place at handover) */}
       <group ref={pave} visible={false}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 20]} receiveShadow material={reflections ? undefined : M.paving}>
-          <planeGeometry args={[150, 70]} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 20]} receiveShadow geometry={plazaGeo} material={reflections ? undefined : M.paving}>
           {reflections && (
             <MeshReflectorMaterial
-              map={paveTex}
-              mirror={0.85}
+              map={paveSet.map}
+              normalMap={paveSet.normalMap}
+              roughnessMap={paveSet.roughnessMap}
+              vertexColors
+              mirror={0.3}
               blur={[160, 40]}
               resolution={384}
               mixBlur={0.6}
-              mixStrength={6}
+              mixStrength={2.6}
               mixContrast={1.15}
-              roughness={0.35}
+              roughness={0.6}
               metalness={0.25}
               depthScale={0.4}
               minDepthThreshold={0.5}
               maxDepthThreshold={1.4}
-              color="#b4b9c0"
+              color={PAVE_COLOR}
+              envMapIntensity={1.6}
             />
           )}
         </mesh>
@@ -235,7 +253,7 @@ export function Landscape({ progress, reflections }: { progress: React.RefObject
           position={[t.p[0], t.p[1], t.p[2]]}
           visible={false}
         >
-          <Tree h={t.h} r={t.r} seed={t.seed} foliage={M.foliage} foliage2={M.foliage2} bark={M.bark} />
+          <Tree h={t.h} r={t.r} seed={t.seed} density={quality === "low" ? 4 : 8} foliage={M.foliage} bark={M.bark} />
         </group>
       ))}
       {/* Tree uplights live outside the toggled tree groups: hiding a light changes

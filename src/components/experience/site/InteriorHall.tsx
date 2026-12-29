@@ -4,14 +4,15 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
+  BoxGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
   Euler,
-  OctahedronGeometry,
   InstancedMesh,
   Matrix4,
   MeshStandardMaterial,
+  PlaneGeometry,
   Quaternion,
   TorusGeometry,
   Vector3,
@@ -20,10 +21,12 @@ import {
 import { STORY_PANELS, stageTimeline as T } from "@/config/experience";
 import { sceneProgress, type ProgressController } from "@/lib/animation/scroll";
 import { getMaterials } from "../models/materials";
-import { carpet, corrugated } from "../models/textures";
-import { BoxInstances, Members, latticeSegments, unitCylinder, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
+import { carpet, corrugated, deskScreen, speckle, textureSet, weave } from "../models/textures";
+import { Kit } from "../models/kit";
+import { usePhotos } from "../models/usePhotos";
+import { SOFA_WEAVE, archingLeaf, sofa, sofaKit, taskChair, workstation } from "./furniture";
+import { BoxInstances, Members, bevelBoxSized, latticeSegments, unitCylinder, useConst, type BoxItem, type Segment, type V3 } from "../models/primitives";
 import { ramp } from "./stage";
-import { Silhouette } from "./Worker";
 
 /** The hall occupies level 2 of the building (floor +8.4 m). */
 const Y0 = 8.4;
@@ -78,9 +81,8 @@ const ringGeo = new TorusGeometry(1, 0.045, 10, 128);
 ringGeo.rotateX(Math.PI / 2);
 const ductGeo = new CylinderGeometry(0.32, 0.32, 1, 20, 1, true);
 ductGeo.rotateZ(Math.PI / 2);
-// Slim pointed leaf: a flattened octahedron reads as a lanceolate tropical leaf.
-const leafGeo = new OctahedronGeometry(1, 0);
-const chairBaseGeo = new CylinderGeometry(0.03, 0.03, 0.4, 6);
+const leafGeo = archingLeaf();
+const screenGeo = new PlaneGeometry(0.59, 0.33);
 
 function rng(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -96,16 +98,15 @@ function Plants({ centres, material, material2 }: { centres: V3[]; material: Mes
     const q = new Quaternion();
     const e = new Euler();
     for (const c of centres) {
-      const n = 11 + Math.floor(rand() * 5);
+      const n = 13 + Math.floor(rand() * 5);
       for (let i = 0; i < n; i++) {
-        const yaw = (i / n) * Math.PI * 2 + rand() * 0.6;
-        const tilt = 0.25 + rand() * 0.85;
-        const len = 0.42 + rand() * 0.34;
-        e.set(0, yaw, 0);
-        const yawQ = new Quaternion().setFromEuler(e);
-        q.setFromEuler(new Euler(tilt, 0, 0)).premultiply(yawQ);
-        const dir = new Vector3(0, len * 0.85, 0).applyQuaternion(q);
-        const m = new Matrix4().compose(new Vector3(c[0] + dir.x, c[1] + dir.y + 0.05, c[2] + dir.z), q, new Vector3(0.11, len, 0.018));
+        // Outer leaves lie lower and longer; the newest stand upright in the middle.
+        const age = 1 - i / n;
+        const yaw = i * 2.4 + rand() * 0.5;
+        const tilt = 0.04 + age * 0.42 + rand() * 0.12;
+        const len = 0.46 + age * 0.2 + rand() * 0.14;
+        q.setFromEuler(e.set(tilt, 0, 0)).premultiply(new Quaternion().setFromEuler(new Euler(0, yaw, 0)));
+        const m = new Matrix4().compose(new Vector3(c[0], c[1] - 0.02, c[2]), q, new Vector3(len * (0.3 + rand() * 0.1), len, len));
         out[i % 3 === 0 ? 1 : 0].push(m);
       }
     }
@@ -136,29 +137,61 @@ function Plants({ centres, material, material2 }: { centres: V3[]; material: Mes
 export function InteriorHall({ progress }: { progress: React.RefObject<ProgressController> }) {
   const lib = getMaterials();
   const M = useConst(() => {
-    const floor = carpet();
-    floor.repeat.set(20, 11.5);
     const duct = corrugated("#b8bec4", 1);
     duct.repeat.set(30, 1);
+    const wool = textureSet("weave", weave(), 512, { strength: 1.5, roughness: [0.9, 0.08] });
     return {
-      carpet: new MeshStandardMaterial({ map: floor, roughness: 0.95 }),
+      carpet: new MeshStandardMaterial({ ...textureSet("carpet", carpet(), 512, { strength: 2.5, roughness: [0.95, 0.05] }), color: "#aab4c4", roughness: 1 }),
       // Exposed services painted matte navy — engineering on show.
       soffit: new MeshStandardMaterial({ color: "#16202e", roughness: 0.9 }),
       duct: new MeshStandardMaterial({ map: duct, color: "#5b6c86", metalness: 0.55, roughness: 0.45 }),
       ring: new MeshStandardMaterial({ color: "#fff7ea", emissive: new Color("#ffe6c2"), emissiveIntensity: 0 }),
       downlight: new MeshStandardMaterial({ color: "#fff7ea", emissive: new Color("#ffe9cc"), emissiveIntensity: 0 }),
       black: new MeshStandardMaterial({ color: "#1b1c1e", roughness: 0.55, metalness: 0.2 }),
-      plaster: new MeshStandardMaterial({ color: "#efebe4", roughness: 0.9 }),
+      plaster: new MeshStandardMaterial({ ...textureSet("plaster", speckle("plaster", "#f4f1ea", ["#e9e4da", "#fbf9f4", "#efe9df"], 0.6, 256, 1), 512, { strength: 0.9, roughness: [0.9, 0.08] }), color: "#efebe4", roughness: 1 }),
       glass: new MeshStandardMaterial({ color: "#a9c2d6", metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.14, depthWrite: false, side: DoubleSide, envMapIntensity: 1.6 }),
-      screen: new MeshStandardMaterial({ color: "#0e1520", emissive: new Color("#7fa6cc"), emissiveIntensity: 0 }),
+      screen: new MeshStandardMaterial({ color: "#05070a", emissive: new Color("#ffffff"), emissiveMap: deskScreen(), emissiveIntensity: 0, roughness: 0.25 }),
       chair: new MeshStandardMaterial({ color: "#232528", roughness: 0.75 }),
-      leaf: new MeshStandardMaterial({ color: "#2f6b34", roughness: 0.7, side: DoubleSide }),
-      leaf2: new MeshStandardMaterial({ color: "#4f8a3c", roughness: 0.7, side: DoubleSide }),
+      chairFabric: new MeshStandardMaterial({ ...wool, color: "#4a5a72", roughness: 1 }),
+      leaf: new MeshStandardMaterial({ color: "#24502b", roughness: 0.62, side: DoubleSide }),
+      leaf2: new MeshStandardMaterial({ color: "#3a6a34", roughness: 0.62, side: DoubleSide }),
       soil: new MeshStandardMaterial({ color: "#2a2018", roughness: 1 }),
-      sofa: new MeshStandardMaterial({ color: "#b9b2a6", roughness: 0.95 }),
+      sofa: new MeshStandardMaterial({ ...wool, color: "#cfc7b9", roughness: 1 }),
     };
   });
   useEffect(() => () => Object.values(M).forEach((m) => m.dispose()), [M]);
+
+  const woollens = useConst(() => [M.chairFabric, M.sofa]);
+  const loadWool = usePhotos("fabric", woollens);
+
+  const shapes = useConst(() => {
+    // Plastered wall and columns, with a recessed black skirting
+    const shell = new Kit<"plaster" | "skirting">();
+    const box = new BoxGeometry(1, 1, 1);
+    const H = YC - Y0;
+    shell.add("plaster", box, [X0 - 0.15, Y0 + H / 2, (Z0 + Z1) / 2], [0, 0, 0], [0.3, H, Z1 - Z0]);
+    for (const [x, z] of COLUMNS) {
+      shell.add("plaster", bevelBoxSized(0.7, H - 0.12, 0.7, 0.03), [x, Y0 + 0.12 + (H - 0.12) / 2, z]);
+      shell.add("skirting", box, [x, Y0 + 0.06, z], [0, 0, 0], [0.66, 0.12, 0.66]);
+    }
+    // Carpet tiles under each desk cluster, bound in black
+    const floor = new Kit<"carpet" | "edge">();
+    for (const [x, z] of CLUSTERS) {
+      floor.add("carpet", box, [x - 0.2, Y0 + 0.016, z], [0, 0, 0], [6.1, 0.012, 4.6]);
+      floor.add("edge", box, [x - 0.2, Y0 + 0.013, z], [0, 0, 0], [6.16, 0.012, 4.66]);
+    }
+    const lounge = sofaKit();
+    sofa(lounge, [-16.7, Y0, 6.5], 4.2, 3, -Math.PI / 2);
+    sofa(lounge, [-14.4, Y0, 9], 3, 2, 0);
+    return { shell: shell.build(2), floor: floor.build(2), lounge: lounge.build(SOFA_WEAVE), chair: taskChair(), desk: workstation() };
+  });
+  useEffect(
+    () => () => {
+      for (const set of [shapes.shell, shapes.floor, shapes.lounge, shapes.chair]) Object.values(set).forEach((g) => g.dispose());
+      shapes.desk.dispose();
+    },
+    [shapes],
+  );
 
   const kit = useConst(() => {
     const cx = (X0 + X1) / 2;
@@ -166,10 +199,8 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
     const W = X1 - X0;
     const D = Z1 - Z0;
     const walls: BoxItem[] = [
-      { p: [X0 - 0.15, (Y0 + YC) / 2, cz], s: [0.3, YC - Y0, D] },
       { p: [cx, (Y0 + YC) / 2, Z0 - 0.15], s: [W, YC - Y0, 0.3] },
     ];
-    const cols: BoxItem[] = COLUMNS.map(([x, z]) => ({ p: [x, (Y0 + YC) / 2, z], s: [0.7, YC - Y0, 0.7] }));
 
     // Exposed services: spiral ducts, hangers, cable trays
     const ducts: BoxItem[] = [-8.5, -1.5, 5.2].map((z) => ({ p: [cx, 12.0, z], s: [W - 1, 1, 1] }));
@@ -210,9 +241,9 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
     const troughs: BoxItem[] = [];
     const soil: BoxItem[] = [];
     const screens: BoxItem[] = [];
-    const seats: BoxItem[] = [];
-    const backs: BoxItem[] = [];
-    const chairBases: Segment[] = [];
+    const desks: BoxItem[] = [];
+    const chairs: BoxItem[] = [];
+    const rand = rng(29);
     const plants: V3[] = [];
     for (const [ccx, ccz] of CLUSTERS) {
       for (const side of [-1, 1]) {
@@ -220,11 +251,11 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
           const x = ccx + i * 1.65;
           const z = ccz + side * 0.72;
           tops.push({ p: [x, Y0 + 0.74, z], s: [1.6, 0.04, 0.8] });
-          screens.push({ p: [x, Y0 + 1.06, ccz + side * 0.42], s: [0.62, 0.38, 0.03] });
-          const sz = ccz + side * 1.5;
-          seats.push({ p: [x, Y0 + 0.48, sz], s: [0.52, 0.07, 0.5] });
-          backs.push({ p: [x, Y0 + 0.86, sz + side * 0.25], s: [0.5, 0.6, 0.05] });
-          chairBases.push([[x, Y0 + 0.06, sz], [x, Y0 + 0.46, sz]]);
+          const face = side > 0 ? 0 : Math.PI;
+          desks.push({ p: [x, Y0 + 0.76, ccz + side * 0.45], s: [1, 1, 1], r: [0, face, 0] });
+          screens.push({ p: [x, Y0 + 1.09, ccz + side * 0.4625], s: [1, 1, 1], r: [0, face, 0] });
+          // Chairs left the way people leave them: pushed in, or turned a little
+          chairs.push({ p: [x + (rand() - 0.5) * 0.24, Y0 + 0.02, ccz + side * (1.32 + rand() * 0.3)], s: [1, 1, 1], r: [0, face + (rand() - 0.5) * 1.1, 0] });
         }
         legs.push({ p: [ccx - 2.45, Y0 + 0.37, ccz + side * 0.72], s: [0.05, 0.74, 0.7] }, { p: [ccx + 2.45, Y0 + 0.37, ccz + side * 0.72], s: [0.05, 0.74, 0.7] });
       }
@@ -252,7 +283,7 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
       roomGlass.push({ p: [(a + b) / 2, (Y0 + YC) / 2, -8.2], s: [b - a, YC - Y0, 0.03] });
       roomGlass.push({ p: [a === -18.6 ? b : a, (Y0 + YC) / 2, -10.6], s: [0.03, YC - Y0, 4.8] });
       roomTables.push({ p: [(a + b) / 2, Y0 + 0.75, -10.6], s: [3.8, 0.06, 1.4] });
-      for (let k = 0; k < 4; k++) for (const sz of [-1, 1]) roomChairs.push({ p: [(a + b) / 2 - 1.35 + k * 0.9, Y0 + 0.5, -10.6 + sz * 1.05], s: [0.5, 0.08, 0.5] });
+      for (let k = 0; k < 4; k++) for (const sz of [-1, 1]) roomChairs.push({ p: [(a + b) / 2 - 1.35 + k * 0.9, Y0, -10.6 + sz * 1.05], s: [1, 1, 1], r: [0, sz > 0 ? 0 : Math.PI, 0] });
     }
 
     // Kitchen island + oak shelving on the back wall
@@ -262,11 +293,6 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
     for (const x of [-2.5, 2.5, 7.5]) shelving.push({ p: [x, Y0 + 1.6, -12.75], s: [0.04, 3.2, 0.4] });
 
     // Lounge (front-left, by the window)
-    const sofa: BoxItem[] = [
-      { p: [-16.6, Y0 + 0.24, 6.5], s: [1, 0.48, 4.2] },
-      { p: [-17.05, Y0 + 0.62, 6.5], s: [0.22, 0.6, 4.2] },
-      { p: [-14.6, Y0 + 0.24, 8.8], s: [3.2, 0.48, 1] },
-    ];
     const coffee: BoxItem[] = [{ p: [-14.4, Y0 + 0.2, 6.2], s: [1.4, 0.4, 1.4] }];
     const rug: BoxItem[] = [{ p: [-15, Y0 + 0.012, 6.6], s: [5.2, 0.01, 5] }];
 
@@ -297,8 +323,8 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
     for (let z = -6; z <= 4; z += 0.22) slats.push({ p: [X0 + 0.06, (Y0 + YC) / 2, z], s: [0.06, YC - Y0, 0.08] });
 
     return {
-      walls, cols, ducts, hangers, trays, rings, wires, downlights, glass, mullions, tops, legs, spines, fronts, troughs, soil, screens, seats, backs, chairBases, plants,
-      roomGlass, roomTables, roomChairs, island, shelving, sofa, coffee, rug, slats, campus,
+      walls, ducts, hangers, trays, rings, wires, downlights, glass, mullions, tops, legs, spines, fronts, troughs, soil, screens, desks, chairs: [...chairs, ...roomChairs], plants,
+      roomGlass, roomTables, island, shelving, coffee, rug, slats, campus,
       // Navy back wall with brass inlays every 3 m
       inlays: Array.from({ length: Math.floor((X1 - X0) / 3) }, (_, i): BoxItem => ({ p: [X0 + 1.5 + i * 3, (Y0 + YC) / 2, Z0 + 0.02], s: [0.05, YC - Y0 - 0.4, 0.03] })),
     };
@@ -309,19 +335,13 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
     const s = sceneProgress(progress.current) * (STORY_PANELS - 1);
     const vis = ramp(s, T.interior.in) * (1 - ramp(s, T.interior.out));
     if (root.current) root.current.visible = vis > 0.001;
+    loadWool(s, progress.current.override !== null);
     if (vis <= 0.001) return;
     const lit = ramp(s, T.interior.lights);
     M.ring.emissiveIntensity = 0.5 + lit * 2;
     M.downlight.emissiveIntensity = 0.4 + lit * 2.2;
-    M.screen.emissiveIntensity = 0.15 + lit * 0.35;
+    M.screen.emissiveIntensity = 0.3 + lit * 0.6;
   });
-
-  const people: { p: V3; r: number }[] = [
-    { p: [1.2, Y0, -8.6], r: 0.4 },
-    { p: [3.4, Y0, -8.8], r: -2.6 },
-    { p: [-9.6, Y0, 7.6], r: 1.2 },
-    { p: [-1.4, Y0, 3.6], r: -1.8 },
-  ];
 
   return (
     <group ref={root} visible={false}>
@@ -332,10 +352,12 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
       <mesh position={[(X0 + X1) / 2, YC + 0.1, (Z0 + Z1) / 2]} material={M.soffit}>
         <boxGeometry args={[X1 - X0, 0.2, Z1 - Z0]} />
       </mesh>
-      <BoxInstances items={kit.walls.slice(0, 1)} material={M.plaster} castShadow={false} />
-      <BoxInstances items={kit.walls.slice(1)} material={lib.navySpandrel} castShadow={false} />
+      <mesh geometry={shapes.shell.plaster} material={M.plaster} receiveShadow />
+      <mesh geometry={shapes.shell.skirting} material={M.black} />
+      <mesh geometry={shapes.floor.carpet} material={M.carpet} receiveShadow />
+      <mesh geometry={shapes.floor.edge} material={M.black} />
+      <BoxInstances items={kit.walls} material={lib.navySpandrel} castShadow={false} />
       <BoxInstances items={kit.inlays} material={lib.brass} castShadow={false} />
-      <BoxInstances items={kit.cols} material={M.plaster} castShadow={false} />
       <mesh position={[X0 + 0.02, (Y0 + YC) / 2, -1]} material={lib.maroonAccent}>
         <boxGeometry args={[0.02, YC - Y0, 10.4]} />
       </mesh>
@@ -362,20 +384,20 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
       <BoxInstances items={kit.fronts} material={lib.oak} castShadow={false} />
       <BoxInstances items={kit.troughs} material={M.black} castShadow={false} />
       <BoxInstances items={kit.soil} material={M.soil} castShadow={false} />
-      <BoxInstances items={kit.screens} material={M.screen} castShadow={false} />
-      <BoxInstances items={kit.seats} material={M.chair} castShadow={false} />
-      <BoxInstances items={kit.backs} material={M.chair} castShadow={false} />
-      <BoxInstances items={kit.chairBases.map(([a, b]) => ({ p: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]], s: [1, b[1] - a[1], 1] }))} material={M.chair} geometry={chairBaseGeo} castShadow={false} />
+      <BoxInstances items={kit.screens} material={M.screen} geometry={screenGeo} castShadow={false} receiveShadow={false} />
+      <BoxInstances items={kit.desks} material={M.black} geometry={shapes.desk} castShadow={false} />
+      <BoxInstances items={kit.chairs} material={M.chairFabric} geometry={shapes.chair.fabric} castShadow={false} />
+      <BoxInstances items={kit.chairs} material={M.chair} geometry={shapes.chair.frame} castShadow={false} />
       <Plants centres={kit.plants} material={M.leaf} material2={M.leaf2} />
 
       {/* Meeting rooms, kitchen, lounge */}
       <BoxInstances items={kit.roomGlass} material={M.glass} castShadow={false} receiveShadow={false} />
       <BoxInstances items={kit.roomTables} material={lib.oak} castShadow={false} />
-      <BoxInstances items={kit.roomChairs} material={M.chair} castShadow={false} />
       <BoxInstances items={kit.island} material={lib.stone} castShadow={false} />
       <BoxInstances items={kit.shelving} material={lib.oak} castShadow={false} />
       <BoxInstances items={kit.rug} material={lib.maroonFabric} castShadow={false} />
-      <BoxInstances items={kit.sofa} material={M.sofa} castShadow={false} />
+      <mesh geometry={shapes.lounge.fabric} material={M.sofa} />
+      <mesh geometry={shapes.lounge.frame} material={M.black} />
       <BoxInstances items={kit.coffee} material={lib.stone} castShadow={false} />
 
       {/* Campus scale model */}
@@ -387,12 +409,6 @@ export function InteriorHall({ progress }: { progress: React.RefObject<ProgressC
       <BoxInstances items={kit.campus.pv} material={lib.pv} castShadow={false} />
       <Members segments={[...kit.campus.tower.legs, ...kit.campus.tower.horizontals, ...kit.campus.tower.diagonals]} thickness={0.008} material={lib.galvanised} castShadow={false} />
       <BoxInstances items={kit.campus.glass} material={M.glass} castShadow={false} receiveShadow={false} />
-
-      {people.map((h, i) => (
-        <group key={i} position={h.p} rotation={[0, h.r, 0]}>
-          <Silhouette material={M.chair} />
-        </group>
-      ))}
     </group>
   );
 }

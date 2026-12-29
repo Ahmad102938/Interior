@@ -178,12 +178,12 @@ export type QualitySettings = {
   contactShadows: boolean;
   /** Multiplies LOD switch distances (lower = coarser sooner). */
   lodBias: number;
-  /** Depth of field on the interior / handover holds. */
+  /** Depth of field from the façade approach to handover (see `focusKeys`). */
   dof: boolean;
 };
 
 export const qualitySettings: Record<Quality, QualitySettings> = {
-  high: { dpr: [1, 1.75], shadowMap: 4096, envResolution: 256, ao: "off", textureSize: 1024, contactShadows: true, lodBias: 1, dof: false },
+  high: { dpr: [1, 1.75], shadowMap: 4096, envResolution: 256, ao: "off", textureSize: 1024, contactShadows: true, lodBias: 1, dof: true },
   medium: { dpr: [1, 1.25], shadowMap: 2048, envResolution: 128, ao: "off", textureSize: 512, contactShadows: true, lodBias: 0.75, dof: false },
   // Phones: high-DPI screens, smaller GPUs — cap pixels, no AO, modest shadows.
   low: { dpr: [1, 1.5], shadowMap: 1024, envResolution: 64, ao: "off", textureSize: 512, contactShadows: true, lodBias: 0.5, dof: false },
@@ -191,17 +191,36 @@ export const qualitySettings: Record<Quality, QualitySettings> = {
 
 /**
  * Performance step-down when the frame rate declines:
- * 1 → lowest DPR, 2 → AO off, 3 → shadow map halved (and DOF off).
+ * 1 → lowest DPR, 2 → AO and depth of field off, 3 → shadow map halved.
  */
 export function degradeSettings(base: QualitySettings, level: number): QualitySettings {
   const s = { ...base };
-  if (level >= 2) s.ao = "off";
-  if (level >= 3) {
-    s.shadowMap = Math.max(512, base.shadowMap / 2);
+  if (level >= 2) {
+    s.ao = "off";
     s.dof = false;
   }
+  if (level >= 3) s.shadowMap = Math.max(512, base.shadowMap / 2);
   return s;
 }
+
+/**
+ * Focus pulls, in story units and metres: `distance` is what the lens is set
+ * to, `range` how far either side of it things take to blur fully, `blur` the
+ * size of the bokeh. Nothing before 3.3: the drawings, and the tower and solar
+ * labelled in Build, must stay sharp.
+ */
+export const focusKeys: { s: number; distance: number; range: number; blur: number }[] = [
+  { s: 3.3, distance: 40, range: 90, blur: 0 },
+  // The new curtain wall, seen from the lift
+  { s: 3.5, distance: 17, range: 45, blur: 1.5 },
+  // Interior: first desks and the campus model sharp, far end of the hall soft
+  { s: 3.8, distance: 9, range: 20, blur: 2.6 },
+  { s: 4.2, distance: 9, range: 20, blur: 2.6 },
+  { s: 4.5, distance: 21, range: 50, blur: 1.5 },
+  // Handover: the building sharp, city and near paving soft
+  { s: 4.8, distance: 58, range: 105, blur: 2 },
+  { s: 5, distance: 58, range: 105, blur: 2 },
+];
 
 /** Pointer parallax applied to the camera (world units). */
 export const POINTER_PARALLAX = { x: 1.2, y: 0.6 };

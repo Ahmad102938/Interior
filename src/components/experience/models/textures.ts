@@ -330,6 +330,230 @@ export function paving() {
   });
 }
 
+/** Painted plant and vehicles: fine scratches, chips to primer, dust run-down. Near-white, tinted by the material. */
+export function wornPaint() {
+  return make("worn-paint", 512, (ctx, s) => {
+    const r = rng(907);
+    ctx.fillStyle = "#f4f2ee";
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 46; i++) {
+      const x = r() * s;
+      const w = 6 + r() * 40;
+      const g = ctx.createLinearGradient(x, 0, x + w, 0);
+      g.addColorStop(0, "rgba(110,96,74,0)");
+      g.addColorStop(0.5, `rgba(110,96,74,${0.05 + r() * 0.1})`);
+      g.addColorStop(1, "rgba(110,96,74,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x, r() * s * 0.6, w, s * (0.2 + r() * 0.5));
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 170; i++) {
+      ctx.strokeStyle = r() > 0.5 ? "rgba(255,255,255,0.35)" : "rgba(80,72,60,0.28)";
+      const x = r() * s;
+      const y = r() * s;
+      const a = (r() - 0.5) * 0.7;
+      const l = 8 + r() * 46;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 60; i++) {
+      ctx.fillStyle = r() > 0.4 ? "rgba(84,70,58,0.75)" : "rgba(60,58,56,0.7)";
+      ctx.beginPath();
+      ctx.ellipse(r() * s, r() * s, 1 + r() * 4, 0.8 + r() * 2.2, r() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+/** Plain wool weave, near-white: chairs and sofas until the fabric photo arrives. */
+export function weave() {
+  return make("weave", 256, (ctx, s) => {
+    const r = rng(151);
+    for (let y = 0; y < s; y += 4) {
+      for (let x = 0; x < s; x += 4) {
+        const t = ((x + y) / 4) % 2 ? 214 : 188;
+        const v = t + Math.floor(r() * 26);
+        ctx.fillStyle = `rgb(${v},${v - 1},${v - 4})`;
+        ctx.fillRect(x, y, 4, 4);
+      }
+    }
+  });
+}
+
+/** A drawing-office screen: plan linework, side panel, toolbar. */
+export function deskScreen() {
+  return make("desk-screen", 256, (ctx, s) => {
+    const r = rng(37);
+    ctx.fillStyle = "#101a29";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#22344d";
+    ctx.fillRect(0, 0, s, s * 0.09);
+    ctx.fillRect(s * 0.76, s * 0.09, s * 0.24, s);
+    ctx.strokeStyle = "#a9c6e6";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(s * 0.1, s * 0.22, s * 0.54, s * 0.6);
+    for (let i = 0; i < 9; i++) {
+      const x = s * (0.12 + r() * 0.36);
+      const y = s * (0.24 + r() * 0.4);
+      ctx.strokeRect(x, y, s * (0.06 + r() * 0.12), s * (0.06 + r() * 0.14));
+    }
+    ctx.strokeStyle = "#d8b77a";
+    ctx.beginPath();
+    ctx.moveTo(s * 0.1, s * 0.52);
+    ctx.lineTo(s * 0.64, s * 0.52);
+    ctx.stroke();
+    for (let i = 0; i < 11; i++) {
+      ctx.fillStyle = i % 4 ? "#6f8cab" : "#d8b77a";
+      ctx.fillRect(s * 0.79, s * (0.15 + i * 0.07), s * (0.07 + r() * 0.1), s * 0.018);
+    }
+  });
+}
+
+/** Hot-dip galvanising: soft crystalline spangle in slightly different greys. */
+export function spangle() {
+  return make("spangle", 256, (ctx, s) => {
+    const r = rng(433);
+    ctx.fillStyle = "#dcdee0";
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 520; i++) {
+      const x = r() * s;
+      const y = r() * s;
+      const t = 196 + Math.floor(r() * 56);
+      ctx.fillStyle = `rgba(${t},${t + 2},${t + 4},0.6)`;
+      ctx.beginPath();
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 + r();
+        const d = 6 + r() * 13;
+        ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+      }
+      ctx.fill();
+    }
+  });
+}
+
+/** Brushed / anodised aluminium: fine streaks along v. */
+export function brushed() {
+  return make("brushed", 256, (ctx, s) => {
+    const r = rng(619);
+    ctx.fillStyle = "#e6e8ea";
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.16)" : "rgba(120,126,132,0.16)";
+      ctx.fillRect(r() * s, r() * s - s * 0.3, 1, s * (0.3 + r() * 0.7));
+    }
+  });
+}
+
+/** Asphalt: dark binder, exposed stone, sealed cracks and a paler wheel-worn sheen. One tile = 6 m. */
+export function asphalt() {
+  return make("asphalt", 512, (ctx, s) => {
+    const r = rng(271);
+    ctx.fillStyle = "#77797c";
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 9000; i++) {
+      const t = 80 + Math.floor(r() * 100);
+      ctx.fillStyle = `rgba(${t},${t},${t + 3},0.55)`;
+      ctx.fillRect(r() * s, r() * s, 1 + r() * 1.6, 1 + r() * 1.6);
+    }
+    ctx.strokeStyle = "rgba(34,35,37,0.75)";
+    for (let i = 0; i < 4; i++) {
+      ctx.lineWidth = 1.5 + r() * 1.5;
+      let x = r() * s;
+      let y = r() * s;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let k = 0; k < 9; k++) ctx.lineTo((x += (r() - 0.5) * 60), (y += 8 + r() * 26));
+      ctx.stroke();
+    }
+  });
+}
+
+/** Compacted site ground: graded earth, stones and crossing tyre tracks. One tile = 12 m. */
+export function siteEarth() {
+  return make("site-earth", 1024, (ctx, s) => {
+    const r = rng(83);
+    ctx.fillStyle = "#8f8573";
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 60; i++) {
+      const x = r() * s;
+      const y = r() * s;
+      const d = 40 + r() * 130;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, d);
+      const c = r() > 0.5 ? "164,152,130" : "104,94,78";
+      g.addColorStop(0, `rgba(${c},0.3)`);
+      g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(x - d, y - d, d * 2, d * 2);
+    }
+    const track = (x0: number, bend: number, vertical: boolean) => {
+      for (let t = -10; t < s + 10; t += 7) {
+        const off = x0 + Math.sin((t / s) * Math.PI * 2) * bend;
+        for (const lane of [0, 150]) {
+          ctx.fillStyle = "rgba(72,64,52,0.4)";
+          if (vertical) ctx.fillRect(off + lane, t, 34, 4);
+          else ctx.fillRect(t, off + lane, 4, 34);
+        }
+      }
+    };
+    track(180, 26, true);
+    track(620, 34, true);
+    track(390, 30, false);
+    for (let i = 0; i < 2600; i++) {
+      const t = 90 + Math.floor(r() * 100);
+      ctx.fillStyle = `rgba(${t},${t - 6},${t - 18},0.6)`;
+      const d = 1 + r() * r() * 5;
+      ctx.beginPath();
+      ctx.ellipse(r() * s, r() * s, d, d * 0.75, r() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+/** A spray of pointed leaves on a stem, transparent around them (alpha-tested foliage). */
+export function leafSpray() {
+  return make("leaf-spray", 256, (ctx, s) => {
+    const r = rng(311);
+    // Leaf-coloured but invisible background: mipmaps must not bleed black into the edges.
+    ctx.fillStyle = "rgba(190,196,170,0.004)";
+    ctx.fillRect(0, 0, s, s);
+    ctx.lineCap = "round";
+    const leaf = (x: number, y: number, angle: number, len: number) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const t = 185 + Math.floor(r() * 60);
+      ctx.fillStyle = `rgb(${t - 8},${t},${t - 28})`;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(len * 0.38, -len * 0.25, len * 0.3, -len * 0.75, 0, -len);
+      ctx.bezierCurveTo(-len * 0.3, -len * 0.75, -len * 0.38, -len * 0.25, 0, 0);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(90,100,60,0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -len * 0.9);
+      ctx.stroke();
+      ctx.restore();
+    };
+    ctx.strokeStyle = "#7d7050";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(s / 2, s);
+    ctx.lineTo(s / 2, s * 0.2);
+    ctx.stroke();
+    for (let i = 0; i < 7; i++) {
+      const y = s * (0.94 - i * 0.115);
+      const len = s * (0.36 - i * 0.018);
+      leaf(s / 2, y, 0.95 + (r() - 0.5) * 0.4, len);
+      leaf(s / 2, y - s * 0.04, -0.95 + (r() - 0.5) * 0.4, len);
+    }
+    leaf(s / 2, s * 0.3, 0, s * 0.28);
+  });
+}
+
 /** Distant office windows at night for the city backdrop. */
 export function cityWindows() {
   return make("city-windows", 256, (ctx, s) => {

@@ -72,6 +72,10 @@ const SOFFIT_LIGHTS: V3[] = [
   [-9, 7, 3],
 ];
 
+/** Curtain-wall module: mullion spacing and pane height (metres). */
+const PANE_W = 1.5;
+const PANE_H = FLOOR_H / 2;
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const ramp = (s: number, [a, b]: readonly [number, number]) => smooth(Math.min(1, Math.max(0, (s - a) / (b - a))));
 const show = (o: { visible: boolean } | null, v: boolean) => {
@@ -127,6 +131,7 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
       tray: new MeshStandardMaterial({ color: "#c9a46e", metalness: 0.6, roughness: 0.4, transparent: true }),
       pipe: new MeshStandardMaterial({ color: "#3f8f68", metalness: 0.4, roughness: 0.45, transparent: true }),
       glass: new MeshStandardMaterial({ color: "#9fb6cc", metalness: 0.3, roughness: 0.04, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, envMapIntensity: 2 }),
+      blind: new MeshStandardMaterial({ color: "#cfc6b6", roughness: 0.95, emissive: new Color("#ffd6a0"), emissiveIntensity: 0, side: DoubleSide }),
       glow: new MeshStandardMaterial({ color: "#2a2520", emissive: new Color("#ffd29a"), emissiveIntensity: 0 }),
       lightStrip: new MeshStandardMaterial({ color: "#fff8ee", emissive: new Color("#ffe9c8"), emissiveIntensity: 0 }),
       downlight: new MeshStandardMaterial({ color: "#fff4e0", emissive: new Color("#ffd9a0"), emissiveIntensity: 0 }),
@@ -223,13 +228,51 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
 
   const glazing = useConst(() => {
     const panes: BoxItem[] = [];
+    const blinds: BoxItem[] = [];
+    const frames: BoxItem[] = [];
+    let seed = 57;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     const mullions: Segment[] = [];
     for (const b of Object.values(bays)) {
-      panes.push({ p: [(b.x[0] + b.x[1]) / 2, (b.y[0] + b.y[1]) / 2, b.front], s: [b.x[1] - b.x[0], b.y[1] - b.y[0], 0.04] });
+      // One pane per bay module, each set a hair out of true: real curtain walls
+      // break up their reflections instead of mirroring like a single sheet.
+      const cols = Math.round((b.x[1] - b.x[0]) / PANE_W);
+      const rows = Math.ceil((b.y[1] - 0.01) / PANE_H);
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          const y0 = r * PANE_H;
+          const h = Math.min(PANE_H, b.y[1] - y0);
+          const x = b.x[0] + (c + 0.5) * PANE_W;
+          panes.push({ p: [x, y0 + h / 2, b.front], s: [PANE_W, h, 0.03], r: [(rand() - 0.5) * 0.014, (rand() - 0.5) * 0.02, 0] });
+          // Roller blinds, some part-drawn; none on level 2, where the hall is seen close up.
+          const level = Math.floor(y0 / FLOOR_H);
+          if (r % 2 === 1 && level !== 2 && h > 2 && rand() < 0.45) {
+            const drop = 0.4 + rand() * 1.3;
+            blinds.push({ p: [x, y0 + h - SPANDREL_H / 2 - drop / 2, b.front - 0.14], s: [PANE_W - 0.12, drop, 0.01] });
+          }
+        }
+      }
+      // Frame: deep pressed mullions, shallower transoms, heavier perimeter
+      const w = b.x[1] - b.x[0];
+      const cx = (b.x[0] + b.x[1]) / 2;
+      const cy = b.y[1] / 2;
+      for (let c = 1; c < cols; c++) frames.push({ p: [b.x[0] + c * PANE_W, cy, b.front + 0.04], s: [0.06, b.y[1], 0.2] });
+      for (let r = 1; r < rows; r++) frames.push({ p: [cx, r * PANE_H, b.front + 0.02], s: [w, 0.06, 0.13] });
+      for (const x of b.x) frames.push({ p: [x + (x === b.x[0] ? 0.08 : -0.08), cy, b.front + 0.08], s: [0.16, b.y[1], 0.32] });
+      for (const y of [0.09, b.y[1] - 0.08]) frames.push({ p: [cx, y, b.front + 0.08], s: [w, 0.17, 0.32] });
       for (let x = b.x[0]; x <= b.x[1] + 0.01; x += 1.5) mullions.push([[x, b.y[0], b.front + 0.06], [x, b.y[1], b.front + 0.06]]);
       for (let y = 0; y <= b.y[1] + 0.01; y += FLOOR_H / 2) mullions.push([[b.x[0], Math.min(y, b.y[1]), b.front + 0.06], [b.x[1], Math.min(y, b.y[1]), b.front + 0.06]]);
     }
-    return { panes, mullions };
+    
+    // Main entrance in the atrium bay: canopy on two hangers, double doors, pull handles
+    const ex = -6;
+    const ez = bays.atrium.front;
+    const canopy: BoxItem[] = [{ p: [ex, 2.86, ez + 1.05], s: [4.6, 0.2, 2.1] }];
+    const doors: BoxItem[] = [-1.5, 0, 1.5].map((dx) => ({ p: [ex + dx, 1.36, ez + 0.1], s: [0.12, 2.72, 0.24] }));
+    doors.push({ p: [ex, 2.66, ez + 0.1], s: [3.1, 0.12, 0.24] });
+    const pulls: Segment[] = [-0.2, 0.2].map((dx) => [[ex + dx, 0.75, ez + 0.3], [ex + dx, 1.95, ez + 0.3]]);
+    for (const dx of [-2, 2]) pulls.push([[ex + dx, 2.95, ez + 1.9], [ex + dx, 4.1, ez + 0.15]]);
+    return { panes, blinds, frames, mullions, canopy, doors, pulls };
   });
 
   const interior = useConst(() => {
@@ -523,6 +566,7 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
     show(gInterior.current, inside > 0.001);
     const lit = ramp(s, T.lights.in);
     M.glow.emissiveIntensity = 0.1 + lit * 0.42;
+    M.blind.emissiveIntensity = lit * 0.38;
     M.lightStrip.emissiveIntensity = lit * 2.2;
     M.downlight.emissiveIntensity = lit * 6;
     M.slot.emissiveIntensity = lit * 1.1;
@@ -656,6 +700,7 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
       {/* Curtain walls */}
       <group ref={gGlass} visible={false}>
         <BoxInstances items={glazing.panes} material={M.glass} castShadow={false} receiveShadow={false} />
+        <BoxInstances items={glazing.blinds} material={M.blind} castShadow={false} />
         <mesh ref={slotRef} position={[(slot.x[0] + slot.x[1]) / 2, (slot.y[0] + slot.y[1]) / 2, slot.z]} material={M.slot}>
           <boxGeometry args={[slot.x[1] - slot.x[0], slot.y[1] - slot.y[0], 0.05]} />
         </mesh>
@@ -666,7 +711,10 @@ export function BuildingSite({ progress }: { progress: React.RefObject<ProgressC
         <BoxInstances items={facade.copings} material={lib.aluminium} bevel={0.04} castShadow={false} />
       </group>
       <group ref={gMullions} visible={false}>
-        <Members segments={glazing.mullions} thickness={0.1} material={lib.blackMetal} />
+        <BoxInstances items={glazing.frames} material={lib.blackMetal} />
+        <BoxInstances items={glazing.doors} material={lib.blackMetal} castShadow={false} />
+        <BoxInstances items={glazing.canopy} material={lib.navySpandrel} bevel={0.05} />
+        <Members segments={glazing.pulls} thickness={0.05} material={lib.aluminium} round castShadow={false} />
       </group>
 
       {/* Interiors seen through the glass */}
