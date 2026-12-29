@@ -36,7 +36,6 @@ export const capabilitiesPage = {
       intro: "Six capabilities in three groups, covering everything from scoping the job to handing over an inspected, documented project.",
     } satisfies Heading,
     activitiesLabel: "Supporting activities",
-    deliveryLabel: "Delivery model",
     /** Image per capability number; capabilities without one show a line diagram. */
     images: imageMap<string>({
       "01": { ...renders.drawing, position: "60% 45%" },
@@ -77,7 +76,6 @@ export const capabilitiesPage = {
       accent: "Coordinated Execution.",
       intro: "Projects can draw on different arrangements of expertise and resources, depending on scope and technical requirements. Adidev coordinates the appropriate expertise and resources for the approved scope — and each proposal states which arrangement applies.",
     } satisfies Heading,
-    resourcesLabel: "Equipment & technical resources",
   },
 
   methodology: {

@@ -1,14 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { responsibility, aboutPage } from "@/content/pages/about";
-import { certifications } from "@/content/capabilities";
-import { publishable } from "@/lib/content";
-import { PendingBadge } from "@/components/ui/PendingBadge";
 import { AboutHeading } from "./AboutHeading";
 
 /** Operating culture: three principles (practice detail lives on the Quality & Safety page). */
 export function ResponsibleExecution() {
-  const certs = publishable(certifications);
   return (
     <section data-nav-theme="dark" className="section-y bg-navy text-white">
       <div className="container-page">
@@ -27,18 +23,6 @@ export function ResponsibleExecution() {
             </li>
           ))}
         </ol>
-        {certs.length > 0 && (
-          <ul className="mt-10 flex flex-wrap gap-3" data-reveal>
-            {certs.map((c) => (
-              <li key={c.name} className="flex items-center gap-3 border border-white/15 px-4 py-3 text-sm">
-                <span>
-                  {c.name} <span className="text-white/50">· {c.issuer} · {c.validity}</span>
-                </span>
-                <PendingBadge status={c.status} />
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </section>
   );

@@ -16,14 +16,14 @@ change content without touching them.
 | A service page's own copy, images and lists          | `services/<vertical>.ts`               |
 | Projects / case studies (text, photos, gallery)      | `projects/<vertical>.ts`               |
 | Industries (text, image, requirements)               | `industries.ts`                        |
-| Capabilities, execution stages, certifications, FAQs | `capabilities.ts`                      |
+| Capabilities, execution stages, FAQs | `capabilities.ts`                      |
 | Company journey timeline                             | `history.ts`                           |
 
 ### Page files (`pages/`)
 
 | File              | Page(s)                                      |
 | ----------------- | -------------------------------------------- |
-| `home.ts`         | `/`: **everything on the homepage**, in order: 3D hero story + posters, metrics, section images, quality blocks, why-Adidev cards, client logos, testimonials, equipment |
+| `home.ts`         | `/`: **everything on the homepage**, in order: 3D hero story + posters, metrics, section images, quality blocks, why-Adidev cards, client logos, testimonials |
 | `about.ts`        | `/about` (story, values, method + headings)  |
 | `services.ts`     | `/services` + labels shared by every service page |
 | `projects.ts`     | `/projects`, `/projects/[slug]`              |
@@ -82,7 +82,6 @@ Common spots:
   - `execution.stageImages`: optional photo per stage, e.g. `"01": { src, alt }`.
   - `quality.blocks[].image`: optional photo at the top of each quality block.
   - `clients.logos[].logo`: client logos (shown in greyscale). `clients.testimonials`: approved quotes.
-  - `equipment.items[].image`: equipment photos.
 
 ## Photos on a CDN (recommended for the full photo library)
 
@@ -106,6 +105,6 @@ image: { src: cdn("projects/telecom/tower-01.jpg"), alt: "Tower foundation works
 
 ## Publishing rules
 
-Business facts such as dates, metrics, clients, certifications and contacts have a
+Business facts such as dates, metrics, clients and contacts have a
 `status`: `"verified"`, `"provisional"` or `"pending"`. Anything marked `pending` is hidden in production.
 Set it to `"verified"` once management approves it. See `docs/CONTENT_VERIFICATION.md`.

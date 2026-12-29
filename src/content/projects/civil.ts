@@ -40,7 +40,7 @@ export const civilProjects: Project[] = [
     projectStatus: "completed",
     summary: "Repair, waterproofing and facility improvements to an operating building.",
     scope: ["Renovation and repair", "Waterproofing and facility improvements"],
-    featuredImage: { src: "/images/projects/civil1.png", alt: "Steel-framed industrial shed", position: "55% 60%" },
+    featuredImage: { src: "/images/projects/waterproofing.jpeg", alt: "Steel-framed industrial shed", position: "55% 60%" },
     publicationStatus: "published",
   },
   {

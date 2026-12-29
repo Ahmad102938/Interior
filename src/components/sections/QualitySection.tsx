@@ -1,8 +1,4 @@
-import { ShieldCheck } from "lucide-react";
-import { certifications } from "@/content/capabilities";
-import { publishable } from "@/lib/content";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { PendingBadge } from "@/components/ui/PendingBadge";
 import { cn } from "@/lib/utils";
 import { homePage } from "@/content/pages/home";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
@@ -26,7 +22,6 @@ export function QualitySection({
 }: {
   standalone?: boolean;
 }) {
-  const certs = publishable(certifications);
   return (
     <section
       id="quality"
@@ -101,34 +96,6 @@ export function QualitySection({
             ),
           )}
         </ul>
-
-        {certs.length > 0 && (
-          <div
-            className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3"
-            data-reveal
-          >
-            <p className="eyebrow text-[0.6875rem] text-gold-pale">
-              {homePage.quality.certificationsLabel}
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {certs.map((c) => (
-                <li
-                  key={c.name}
-                  title={`${c.issuer} · ${c.scope} · ${c.validity}`}
-                  className="flex items-center gap-2 border border-white/10 bg-charcoal-light px-3 py-1.5 text-xs text-white/80"
-                >
-                  <ShieldCheck
-                    aria-hidden
-                    className="size-3.5 text-gold"
-                    strokeWidth={1.75}
-                  />
-                  {c.name}
-                  <PendingBadge status={c.status} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
     </section>
   );

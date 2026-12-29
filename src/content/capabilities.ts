@@ -90,14 +90,6 @@ export const executionStages = [
   { number: "06", title: "Testing & Handover", copy: "Inspections, rectification, documentation and a formal handover." },
 ];
 
-export type Certification = { name: string; issuer: string; scope: string; validity: string; status: Status };
-
-/** Only add certifications whose validity and scope have been verified. */
-export const certifications: Certification[] = [
-  { name: "[Certification / registration]", issuer: "[Issuer]", scope: "[Scope]", validity: "[Valid until]", status: "pending" },
-  { name: "[Licence]", issuer: "[Issuer]", scope: "[Scope]", validity: "[Valid until]", status: "pending" },
-];
-
 export const teamFunctions = [
   { title: "Project management", copy: "Planning, scheduling, coordination, and reporting." },
   { title: "Engineering & technical", copy: "Drawings, technical coordination, and documentation." },

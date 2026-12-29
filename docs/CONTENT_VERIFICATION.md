@@ -37,8 +37,6 @@ To publish a fact: replace the placeholder value in `src/content/` and set
 | All project case studies | `data/projects.ts` | Six category placeholders — no real project data supplied. Draft slugs return 404 in production. |
 | Client / partner logos (8 slots) | `data/capabilities.ts` → `clientLogos` | Written permission required |
 | Testimonials | `data/capabilities.ts` → `testimonials` | Empty — genuine, approved quotes only |
-| Certifications / registrations / licences | `data/capabilities.ts` → `certifications` | Issuer, scope and validity required |
-| Equipment & resource ownership model | `data/capabilities.ts` → `equipment` | Owned / leased / hired / partner-provided per item |
 | Career openings | `app/careers/page.tsx` → `openings` | Current roles only |
 | Downloads (company profile, brochures) | `app/resources/page.tsx` → `downloads` | Approved PDFs only |
 

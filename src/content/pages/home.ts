@@ -19,7 +19,6 @@ import { imageMap, type Cta, type Heading, type ImageAsset } from "../types";
  *   - project cards                              → ../projects/<vertical>.ts
  *   - the six capabilities                       → ../capabilities.ts (capabilities)
  *   - the five execution stages                  → ../capabilities.ts (executionStages)
- *   - certifications                             → ../capabilities.ts (certifications)
  *   - contact details                            → ../company.ts (contact)
  *   - contact section heading + form             → ./shared.ts, ./forms.ts
  */
@@ -31,18 +30,6 @@ export type StoryChapter = {
   heading: string;
   copy: string;
   tags: string[];
-};
-
-export type EquipmentItem = {
-  title: string;
-  copy: string;
-  /** Optional ownership tag — leave out until confirmed. */
-  model?: "Owned" | "Leased" | "Hired" | "Partner-provided";
-  status: Status;
-  /** Optional photo, e.g. "/images/equipment/excavator.jpg". */
-  image?: string;
-  /** Optional CSS object-position for the photo crop, e.g. "50% 75%". */
-  position?: string;
 };
 
 export const homePage = {
@@ -236,7 +223,6 @@ export const homePage = {
     ] as { title: string; icon: "clipboard" | "shield" | "leaf" | "landmark"; tone: "gold" | "emerald" | "navy"; items: string[]; image?: ImageAsset }[],
     /** Screen-reader name for the list of four pillars. */
     pillarsLabel: "Quality, safety, environment and governance practices",
-    certificationsLabel: "Certifications & compliance",
     /** Optional photo behind the whole section (shown dimmed under the charcoal). */
     backgroundImage: undefined as ImageAsset | undefined,
   },
@@ -284,18 +270,5 @@ export const homePage = {
     ].map((l) => ({ ...l, status: "verified" as Status })) as { name: string; logo?: string; status: Status }[],
     /** Genuine, approved quotes only. e.g. { quote: "…", author: "Name", role: "Title, Company", status: "verified" } */
     testimonials: [] as { quote: string; author: string; role: string; status: Status }[],
-  },
-
-  /** Equipment block at the end of section 07 (also listed on /capabilities). */
-  equipment: {
-    eyebrow: "Equipment & technical resources",
-    title: "Resources behind the work.",
-    note: "Each resource is labelled as owned, leased, hired or partner-provided.",
-    items: [
-      { title: "Construction equipment", copy: "Excavators, lifting equipment, access systems and other machinery, where available.", status: "verified", image: "/images/projects/eqpp1.png", position: "50% 55%" },
-      { title: "Installation tools", copy: "Trade-specific tools and equipment for site installation and fit-out works.", status: "verified", image: "/images/projects/tool.png", position: "50% 60%" },
-      { title: "Testing instruments", copy: "Electrical and other testing instruments relevant to the approved work scope.", status: "verified", image: "/images/projects/test2.png", position: "45% 50%" },
-      { title: "Survey resources", copy: "Survey and measurement equipment for site assessment and setting out.", status: "verified", image: "/images/projects/surr1.png", position: "50% 75%" },
-    ] as EquipmentItem[],
   },
 };

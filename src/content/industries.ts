@@ -148,7 +148,7 @@ export const industries: Industry[] = [
   {
     id: "07",
     slug: "commercial-retail",
-    name: "Retail & Commercial Establishments",
+    name: "Commercial Establishments",
     headline: "Showrooms & customer spaces",
     shortDescription: "Showrooms and retail outlets that present the brand well and stand up to daily footfall.",
     environment: "Showrooms, retail outlets and customer-facing commercial premises.",

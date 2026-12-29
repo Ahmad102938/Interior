@@ -108,7 +108,7 @@ export const verticals: Vertical[] = [
       "HVAC & MEP coordination",
     ],
     imageSlots: ["Completed commercial interior", "Office / retail", "Site execution"],
-    industries: ["Corporate Offices", "Retail & Commercial Establishments"],
+    industries: ["Corporate Offices", "Commercial Establishments"],
   },
 ];
 

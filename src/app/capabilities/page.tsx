@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { capabilities } from "@/content/capabilities";
-import { capabilityDelivery, deliveryModel } from "@/content/deliveryModels";
 import { services } from "@/content/services";
-import { isPublishable } from "@/lib/content";
 import { PageHero } from "@/components/ui/PageHero";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CapabilitiesHeroVisual } from "@/components/capabilities/CapabilitiesHeroVisual";
-import { CapabilityExplorer, type DeliveryNote } from "@/components/capabilities/CapabilityExplorer";
+import { CapabilityExplorer } from "@/components/capabilities/CapabilityExplorer";
 import { IntegratedDelivery } from "@/components/capabilities/IntegratedDelivery";
 import { CrossVertical } from "@/components/capabilities/CrossVertical";
 import { DeliveryModel } from "@/components/capabilities/DeliveryModel";
@@ -23,12 +21,6 @@ export const metadata: Metadata = {
 };
 
 export default function CapabilitiesPage() {
-  // Delivery model per capability: a label only once verified; a development marker while pending.
-  const delivery: DeliveryNote[] = capabilities.map((c) => {
-    const d = capabilityDelivery.find((x) => x.number === c.number);
-    const verified = d?.status === "verified" && d.model;
-    return { number: c.number, label: verified ? deliveryModel(d.model!).label : undefined, pending: !verified && !!d && isPublishable(d.status) };
-  });
   const divisions = services.map((s) => ({ key: s.key, number: s.serviceNumber, title: s.title, href: `/services/${s.slug}`, emphasis: s.relatedCapabilities }));
 
   return (
@@ -50,7 +42,7 @@ export default function CapabilitiesPage() {
         <div className="container-page">
           <SectionHeading align="split" {...page.explorer.heading} />
           <div className="mt-12 lg:mt-16">
-            <CapabilityExplorer items={capabilities} delivery={delivery} />
+            <CapabilityExplorer items={capabilities} />
           </div>
         </div>
       </section>

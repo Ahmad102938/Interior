@@ -6,12 +6,11 @@ import Image from "next/image";
 import { publishable } from "@/lib/content";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PendingBadge } from "@/components/ui/PendingBadge";
-import { EquipmentSection } from "./EquipmentSection";
 import { homePage } from "@/content/pages/home";
 
 const whyIcons = { layers: Layers, map: MapPinned, hardhat: HardHat, workflow: Workflow, shield: ShieldCheck, target: Target, handshake: Handshake };
 
-/** Why Adidev, approved client logos, testimonials and resources. */
+/** Why Adidev, approved client logos and testimonials. */
 export function ClientsSection({ index = "04" }: { index?: string }) {
   const c = homePage.clients;
   const logos = publishable(c.logos);
@@ -107,8 +106,6 @@ export function ClientsSection({ index = "04" }: { index?: string }) {
             ))}
           </ul>
         )}
-
-        <EquipmentSection />
       </div>
     </section>
   );

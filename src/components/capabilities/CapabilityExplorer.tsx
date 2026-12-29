@@ -4,13 +4,9 @@ import { useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import type { Capability } from "@/content/capabilities";
 import { capabilityGroups, groupLabel } from "@/content/capabilityGroups";
-import { PendingBadge } from "@/components/ui/PendingBadge";
 import { cn } from "@/lib/utils";
 import { CapabilityVisual } from "./CapabilityVisual";
 import { capabilitiesPage } from "@/content/pages/capabilities";
-
-/** Verified delivery-model label per capability (server-filtered); `pending` marks development-only placeholders. */
-export type DeliveryNote = { number: string; label?: string; pending: boolean };
 
 /**
  * The page's signature component. Large screens: grouped index beside one
@@ -18,7 +14,7 @@ export type DeliveryNote = { number: string; label?: string; pending: boolean };
  * capabilities). Panels are stacked in one grid cell (inactive ones hidden with
  * visibility), so the panel keeps the tallest height and switching never shifts the page. Phones and tablets: an accordion, one capability open at a time.
  */
-export function CapabilityExplorer({ items, delivery }: { items: Capability[]; delivery: DeliveryNote[] }) {
+export function CapabilityExplorer({ items }: { items: Capability[] }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<number | null>(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -90,7 +86,7 @@ export function CapabilityExplorer({ items, delivery }: { items: Capability[]; d
               aria-hidden={i !== active}
               className={cn("[grid-area:1/1] grid grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]", i !== active && "invisible")}
             >
-              <Detail c={c} total={total} note={delivery[i]} on={i === active} />
+              <Detail c={c} total={total} on={i === active} />
               <CapabilityVisual number={c.number} className={cn("m-3 ml-0", i === active && "animate-panel-in")} sizes="(min-width: 1280px) 400px, 30vw" />
             </div>
           ))}
@@ -123,7 +119,6 @@ export function CapabilityExplorer({ items, delivery }: { items: Capability[]; d
                   <p className="mt-4 font-display text-xl leading-snug text-maroon italic">{c.summary}</p>
                   <p className="mt-3 text-sm leading-relaxed text-slate">{c.description}</p>
                   <Activities items={c.items} />
-                  <NoteLine note={delivery[i]} />
                   <CapabilityVisual number={c.number} className="mt-5 aspect-[16/10]" sizes="100vw" />
                 </div>
               </div>
@@ -135,7 +130,7 @@ export function CapabilityExplorer({ items, delivery }: { items: Capability[]; d
   );
 }
 
-function Detail({ c, total, note, on }: { c: Capability; total: string; note: DeliveryNote; on: boolean }) {
+function Detail({ c, total, on }: { c: Capability; total: string; on: boolean }) {
   // Adding the animation class on activation replays the crossfade + upward reveal.
   return (
     <div className={cn("relative flex flex-col p-8 xl:p-10", on && "animate-panel-in")}>
@@ -149,7 +144,6 @@ function Detail({ c, total, note, on }: { c: Capability; total: string; note: De
       <p className="mt-4 font-display text-xl leading-snug text-maroon italic">{c.summary}</p>
       <p className="mt-4 text-[0.9375rem] leading-relaxed text-slate">{c.description}</p>
       <Activities items={c.items} />
-      <NoteLine note={note} />
     </div>
   );
 }
@@ -167,17 +161,5 @@ function Activities({ items }: { items: string[] }) {
         ))}
       </ul>
     </>
-  );
-}
-
-/** Delivery model — shown only once verified; a development-only marker until then. */
-function NoteLine({ note }: { note: DeliveryNote }) {
-  if (!note.label && !note.pending) return null;
-  return (
-    <p className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-4 text-xs text-slate">
-      <span className="font-semibold uppercase tracking-[0.12em] text-navy">{capabilitiesPage.explorer.deliveryLabel}</span>
-      {note.label ?? "To be confirmed by management"}
-      {note.pending && <PendingBadge status="pending" />}
-    </p>
   );
 }

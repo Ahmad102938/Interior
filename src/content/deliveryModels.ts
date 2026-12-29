@@ -16,14 +16,12 @@ export const deliveryModels: { key: DeliveryModelKey; label: string; copy: strin
   { key: "project", label: "Project-dependent", copy: "Arranged per project, according to the approved scope and its technical requirements." },
 ];
 
-/** Per-capability classification. `model` stays empty until management confirms it (status "verified"). */
+/** Per-capability classification, approved Dec 2026. A capability is listed on /capabilities once its `model` is set. */
 export const capabilityDelivery: { number: string; model?: DeliveryModelKey; status: Status; note?: string }[] = [
-  { number: "01", status: "pending", note: "Confirm: in-house, partner-supported or project-dependent?" },
-  { number: "02", status: "pending" },
-  { number: "03", status: "pending" },
-  { number: "04", status: "pending" },
-  { number: "05", status: "pending" },
-  { number: "06", status: "pending" },
+  { number: "01", status: "verified" },
+  { number: "02", status: "verified" },
+  { number: "03", status: "verified" },
+  { number: "04", status: "verified" },
+  { number: "05", status: "verified" },
+  { number: "06", status: "verified" },
 ];
-
-export const deliveryModel = (key: DeliveryModelKey) => deliveryModels.find((m) => m.key === key)!;

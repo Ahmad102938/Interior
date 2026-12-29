@@ -1,5 +1,4 @@
 import { capabilities } from "@/content/capabilities";
-import { homePage } from "@/content/pages/home";
 import { capabilityDelivery, deliveryModels, type DeliveryModelKey } from "@/content/deliveryModels";
 import { publishable } from "@/lib/content";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -29,12 +28,11 @@ function Glyph({ model, className }: { model: DeliveryModelKey; className?: stri
  * In-house vs partner- and vendor-supported delivery (client brief, slide 12).
  * The four labels are explained publicly; which applies to which capability is
  * shown only once management verifies it. In development, the pending
- * classification table and resource models are visible for review.
+ * classification table is visible for review.
  */
 export function DeliveryModel() {
   const verified = capabilityDelivery.filter((d) => d.status === "verified" && d.model);
   const review = publishable(capabilityDelivery).filter((d) => d.status !== "verified");
-  const resources = publishable(homePage.equipment.items);
 
   return (
     <section data-nav-theme="dark" className="section-y bg-charcoal text-white">
@@ -75,23 +73,6 @@ export function DeliveryModel() {
               Classification awaiting approval <PendingBadge status="pending" />
             </p>
             <p className="mt-1">{review.map((d) => capabilities.find((c) => c.number === d.number)?.title).join(" · ")}</p>
-          </div>
-        )}
-
-        {resources.length > 0 && (
-          <div className="mt-14 border-t border-white/10 pt-10 lg:mt-16">
-            <p className="eyebrow text-gold-pale">{capabilitiesPage.deliveryModel.resourcesLabel}</p>
-            <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {resources.map((e) => (
-                <li key={e.title}>
-                  <p className="flex items-center gap-2 font-semibold">
-                    {e.title} <PendingBadge status={e.status} />
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-white/60">{e.copy}</p>
-                  <p className="mt-3 inline-block border border-white/20 px-2 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-gold-pale">{e.model}</p>
-                </li>
-              ))}
-            </ul>
           </div>
         )}
       </div>
