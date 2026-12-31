@@ -7,7 +7,7 @@ import { StatCard } from "@/components/ui/StatCard";
 
 /**
  * Homepage "Who we are" teaser. The full company story (vision, mission,
- * values, organisation, heritage) lives on /about — this only introduces it.
+ * values, organisation) lives on /about — this only introduces it.
  * Content: src/content/pages/home.ts → heritage.
  */
 export function HeritageSection() {

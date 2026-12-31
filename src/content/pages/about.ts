@@ -10,7 +10,7 @@ import { image, imageMap, type Cta } from "../types";
  * in production (see lib/content.ts and docs/CONTENT_VERIFICATION.md).
  *
  * Ownership rule: this page owns the company story (overview, vision, mission,
- * values, organisation, heritage). Other pages own service lists, capability
+ * values, organisation). Other pages own service lists, capability
  * detail and quality practice detail — here they are summarised and linked.
  */
 
@@ -175,7 +175,6 @@ export const aboutPage = {
     heading: { eyebrow: "Responsible execution", title: "Quality, safety, sustainability —", accent: "built into the work." },
     link: { label: "Quality, safety & compliance", href: "/quality-safety-compliance" } satisfies Cta,
   },
-  journey: { heading: { eyebrow: "Our journey", title: "From telecom roots", accent: "to four verticals." }, timelineLabel: "Company journey" },
   cta: {
     title: "Let's build",
     accent: "something great together.",
